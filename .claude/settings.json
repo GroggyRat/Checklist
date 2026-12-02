@@ -21,7 +21,6 @@
       "Bash(grep *)"
     ],
     "deny": [
-      "Bash(git push*)",
       "Bash(npx supabase db reset*)",
       "Bash(supabase db reset*)",
       "Bash(vercel *)",
