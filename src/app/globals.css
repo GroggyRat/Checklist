@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/*
+ * Brand colours live here and only here. Swap these hex values for the exact
+ * KaiTech palette and every screen, the PWA manifest aside, picks them up.
+ * (The manifest/theme-color uses src/lib/brand.ts — keep both in sync.)
+ */
+@theme {
+  --color-navy: #0b1f3a;
+  --color-navy-700: #14305a;
+  --color-brand: #1e6fd9;
+  --color-brand-600: #1a5fbb;
+  --color-brand-50: #eaf2fd;
+  --color-ok: #15803d;
+  --color-warn: #b45309;
+  --color-danger: #b91c1c;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-gray-50);
+  color: var(--color-gray-900);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
