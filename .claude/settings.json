@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit",
+      "Write",
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(npm i *)",
+      "Bash(npx playwright *)",
+      "Bash(npx supabase db push*)",
+      "Bash(npx supabase migration *)",
+      "Bash(npx supabase gen types *)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(ls *)",
+      "Bash(grep *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(npx supabase db reset*)",
+      "Bash(supabase db reset*)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)"
+    ]
+  }
+}
