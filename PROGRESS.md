@@ -94,3 +94,13 @@ Still open: D02 (Vercel), D03 (first real admin — needs Kartik's email).
 ## D03 First admin — 2026-12-03 (Fiji)
 Kartik created his auth user in the Supabase dashboard (password never shared); the loop added an active
 `admin` profile for it (name "Kartik") and set `app_metadata.role = admin`. Next: D02 (Vercel).
+
+## D02 Deploy to Vercel — 2026-12-03 (Fiji)
+- Vercel project `checklist` (team `team_NbyjWat8SiJ5KAhQWKb2eXPy`) already existed, linked to the repo with production
+  branch `claude/dreamy-lamport-vugrv1` and Supabase env vars from the Supabase↔Vercel integration (Production only).
+- Added `CLEANER_EMAIL_DOMAIN` (all targets) and deployed via the Vercel API → **https://checklist-sigma-puce.vercel.app**.
+  Standard Protection leaves the production domain public (checked: `/login` 200, `/app` → 307 `/login`).
+- Supabase auth `site_url` = the Vercel URL; redirect allow-list = Vercel URL + localhost:3000.
+- **Full suite against the live site: 68/68 ✓** (`E2E_BASE_URL=https://checklist-sigma-puce.vercel.app`); afterwards
+  only Kartik's admin remains, 0 sites/submissions.
+- Note: integration env vars are Production-only, so Preview deployments would have no Supabase config.

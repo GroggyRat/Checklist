@@ -154,6 +154,10 @@ npx supabase start
 
 ## Deploying to Vercel
 
+**Live:** https://checklist-sigma-puce.vercel.app (Vercel project `checklist`, production branch
+`claude/dreamy-lamport-vugrv1`; every push to that branch redeploys). Supabase env vars come from the
+Supabase ↔ Vercel integration; `CLEANER_EMAIL_DOMAIN` was added by hand.
+
 1. Import the GitHub repo in Vercel (framework: Next.js; defaults are fine).
 2. Add environment variables (Production, and Preview if you use it):
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CLEANER_EMAIL_DOMAIN`.

@@ -135,7 +135,7 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
   *Done when:* `npm run lint`, `npm run build`, `npm run test:e2e` (all 68) and `npm run check:bundle`
   are green against the hosted project.
 
-- [ ] **D02 Deploy to Vercel** (needs Kartik — the loop never deploys)
+- [x] **D02 Deploy to Vercel** (needs Kartik — the loop never deploys)
   Import the repo, add the env vars listed in README, set Supabase Site URL. Smoke-test login on a phone
   and "Add to Home Screen".
 
