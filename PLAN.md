@@ -139,5 +139,5 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
   Import the repo, add the env vars listed in README, set Supabase Site URL. Smoke-test login on a phone
   and "Add to Home Screen".
 
-- [ ] **D03 Create the first real admin** (needs Kartik's admin email)
+- [x] **D03 Create the first real admin** (needs Kartik's admin email)
   Fill `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local`, run `npm run seed`, log in on the Admin tab.

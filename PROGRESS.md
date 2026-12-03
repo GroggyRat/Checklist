@@ -90,3 +90,7 @@ saving assignments (the old `toContainText` passed before the save landed); poll
 Playwright gained opt-in `PW_PROXY_SERVER` (`use.proxy`) for sandboxed runs; the server needs `NODE_USE_ENV_PROXY=1`.
 
 Still open: D02 (Vercel), D03 (first real admin — needs Kartik's email).
+
+## D03 First admin — 2026-12-03 (Fiji)
+Kartik created his auth user in the Supabase dashboard (password never shared); the loop added an active
+`admin` profile for it (name "Kartik") and set `app_metadata.role = admin`. Next: D02 (Vercel).
