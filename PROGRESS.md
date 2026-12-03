@@ -117,3 +117,14 @@ Kartik's request ("rebrand to hallmark … once submitted that's that"). SPEC.md
 - Types regenerated from the hosted project.
 - Tests: replaced the edit/re-submit test with "submitted checklist is final" (UI + direct DB writes refused);
   report tests now count only `e2e-` rows because the hosted project holds Kartik's own test data (left untouched).
+
+## D05 Moved to a new Supabase project — 2026-12-03 (Fiji)
+The original project (`okobviuddrylndbsekjy`) was paused, so Kartik made a token for another Supabase account and the
+app now runs on project **Checklist** (`ztgiajytrtaalpdwesae`, Sydney, free plan) in that account. Started clean
+(the old project only held test data).
+- All 6 migrations applied via the Management API and recorded in `supabase_migrations.schema_migrations`.
+- Auth: min password length 6, no character requirements, sign-ups disabled, site URL = the Vercel domain.
+- Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` overwritten with the
+  new project's values and redeployed. (The other `POSTGRES_*`/`SUPABASE_*` vars from the old integration are unused.)
+- Full e2e suite (68/68) green against https://checklist-sigma-puce.vercel.app on the new project.
+- Still to do: create the first admin in the new project.
