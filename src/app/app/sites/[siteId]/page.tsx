@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 import { fijiToday, formatFijiTime, formatWorkDate } from "@/lib/fiji";
 import { Alert, PageTitle } from "@/components/ui";
 import { ChecklistForm } from "./ChecklistForm";
-import { EditButton } from "./EditButton";
 import { SubmissionItemsView } from "@/components/SubmissionView";
 
 export const metadata: Metadata = { title: "Checklist" };
@@ -80,11 +79,8 @@ export default async function SitePage({
             <p className="text-xl font-bold text-green-900">
               {submitted ? "Checklist submitted" : "Submitted"} at {formatFijiTime(sub.submitted_at)}
             </p>
-            <p className="text-green-900/80">
-              Thanks, {profile.full_name.split(" ")[0]}! You can still make changes until midnight.
-            </p>
+            <p className="text-green-900/80">Thanks, {profile.full_name.split(" ")[0]}! This checklist is now final.</p>
           </div>
-          <EditButton submissionId={sub.id} />
           <SubmissionItemsView items={items ?? []} generalNotes={sub.general_notes} />
         </div>
       </>
@@ -95,10 +91,9 @@ export default async function SitePage({
     <>
       {header}
       <ChecklistForm
-        key={`${sub.id}-${sub.revision}-${sub.status}`}
+        key={sub.id}
         submissionId={sub.id}
         cleanerName={profile.full_name}
-        isResubmit={Boolean(sub.first_submitted_at)}
         initialNotes={sub.general_notes ?? ""}
         initialItems={(items ?? []).map((i) => ({
           id: i.id,

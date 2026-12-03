@@ -77,8 +77,6 @@ test("a cleaner can't change another cleaner's submission", async () => {
   const one = await cleanerClient("one");
   const { data } = await one.from("submissions").update({ general_notes: "hacked" }).eq("id", twoSubId).select("id");
   expect(data ?? []).toEqual([]);
-  const { error } = await one.rpc("reopen_submission", { p_submission_id: twoSubId });
-  expect(error).not.toBeNull();
   const { data: check } = await adminClient().from("submissions").select("general_notes, status").eq("id", twoSubId).single();
   expect(check!.general_notes).toBe("Cleaner two private notes");
   expect(check!.status).toBe("submitted");
@@ -100,8 +98,6 @@ test("a cleaner can't update yesterday's submission (midnight lock)", async () =
   expect(itemUpd ?? []).toEqual([]);
   const sub = await three.rpc("submit_submission", { p_submission_id: yesterdayId });
   expect(sub.error?.message).toContain("locked");
-  const reopen = await three.rpc("reopen_submission", { p_submission_id: yesterdayId });
-  expect(reopen.error?.message).toContain("locked");
   const up = await three.storage.from("signatures").upload(`${yesterdayId}/0.png`, TINY_PNG, { contentType: "image/png" });
   expect(up.error).not.toBeNull();
 
@@ -159,9 +155,8 @@ test.describe("locked view", () => {
     const row = page.getByTestId("history-row").filter({ hasText: "e2e-Site Bravo" }).filter({ hasText: "Locked" });
     await expect(row).toContainText("Locked");
     await row.click();
-    await expect(page.getByText("Locked", { exact: true })).toBeVisible();
-    await expect(page.getByText("Read-only after midnight")).toBeVisible();
-    await expect(page.getByText("This checklist was never submitted.")).toBeVisible();
+    await expect(page.getByText("Locked – not submitted", { exact: true })).toBeVisible();
+    await expect(page.getByText("This checklist was never submitted")).toBeVisible();
     await expect(page.getByTestId("view-item")).toHaveCount(2);
     await expect(page.getByText("Note: No power")).toBeVisible();
     await expect(page.getByRole("checkbox")).toHaveCount(0);

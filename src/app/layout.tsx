@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: BRAND.appName, template: `%s · ${BRAND.appName}` },
-  description: "End-of-day cleaning checklists for KaiTech sites.",
+  description: "End-of-day cleaning checklists for Hallmark sites.",
   applicationName: BRAND.appName,
   appleWebApp: { capable: true, title: BRAND.appName, statusBarStyle: "default" },
   icons: {

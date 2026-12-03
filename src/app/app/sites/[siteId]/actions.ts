@@ -25,11 +25,11 @@ export async function submitChecklist(submissionId: string, signatureDataUrl: st
 
   const { data: sub, error: subErr } = await supabase
     .from("submissions")
-    .select("id, cleaner_id, site_id, status, revision, first_submitted_at")
+    .select("id, cleaner_id, site_id, status, revision")
     .eq("id", submissionId)
     .maybeSingle();
   if (subErr || !sub || sub.cleaner_id !== profile.id) return { ok: false, error: "Submission not found" };
-  if (sub.status !== "draft") return { ok: false, error: "Already submitted. Tap Edit to make changes." };
+  if (sub.status !== "draft") return { ok: false, error: "This checklist has already been submitted" };
 
   // Validate items before uploading anything (the SQL function re-checks).
   const { data: items } = await supabase
@@ -41,8 +41,7 @@ export async function submitChecklist(submissionId: string, signatureDataUrl: st
     return { ok: false, error: `Tick every item or add a note explaining why it was not done (${missing} left)` };
   }
 
-  const revision = sub.first_submitted_at ? sub.revision + 1 : sub.revision;
-  const path = `${sub.id}/${revision}.png`;
+  const path = `${sub.id}/${sub.revision}.png`;
   const { error: upErr } = await supabase.storage
     .from("signatures")
     .upload(path, png, { contentType: "image/png", upsert: true });
@@ -53,15 +52,5 @@ export async function submitChecklist(submissionId: string, signatureDataUrl: st
 
   revalidatePath("/app");
   revalidatePath(`/app/sites/${sub.site_id}`);
-  return { ok: true };
-}
-
-export async function reopenChecklist(submissionId: string): Promise<ActionResult> {
-  await requireCleaner();
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("reopen_submission", { p_submission_id: submissionId });
-  if (error) return { ok: false, error: friendly(error.message) };
-  revalidatePath("/app");
-  revalidatePath(`/app/sites/${data?.site_id ?? ""}`);
   return { ok: true };
 }

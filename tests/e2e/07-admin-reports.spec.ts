@@ -21,7 +21,9 @@ test.beforeAll(async () => {
 test("admin filters submissions and opens the detail with signature", async ({ page }) => {
   const errors = trackConsoleErrors(page);
   await loginAdmin(page);
-  await expect(page.getByTestId("submission-row")).toHaveCount(2);
+  // Only count this suite's rows: the project may also hold real submissions.
+  const e2eRows = page.getByTestId("submission-row").filter({ hasText: "e2e-" });
+  await expect(e2eRows).toHaveCount(2);
 
   const alphaRow = page.getByTestId("submission-row").filter({ hasText: "e2e-Site Alpha" });
   await expect(alphaRow).toContainText("1 missed");
@@ -75,6 +77,7 @@ test("PDF download works for admins and is refused for cleaners", async ({ page 
   const body = await res.body();
   expect(body.subarray(0, 5).toString()).toBe("%PDF-");
   expect(body.length).toBeGreaterThan(5 * 1024);
+  expect(body.includes("/Subtype /Image"), "signature image is embedded").toBe(true);
   mkdirSync("docs", { recursive: true });
   writeFileSync("docs/sample-eod.pdf", body);
 
@@ -117,8 +120,8 @@ test("CSV export: BOM, header, filters and a note with commas survive intact", a
     "item_note",
     "general_notes",
   ]);
-  const data = rows.slice(1).filter((r) => r.length > 1);
-  expect(data.length).toBe(10); // 2 submissions × 5 items
+  const data = rows.slice(1).filter((r) => r.length > 1 && r[1].startsWith("e2e-"));
+  expect(data.length).toBe(10); // this suite's 2 submissions × 5 items
   const noted = data.find((r) => r[9] === COMMA_NOTE);
   expect(noted, "comma/quote/newline note round-trips").toBeTruthy();
   expect(noted![1]).toBe("e2e-Site Alpha");

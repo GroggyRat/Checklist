@@ -1,10 +1,10 @@
-# KaiTech EOD
+# Hallmark EOD
 
 A mobile-first web app (installable PWA) for end-of-day (EOD) cleaning checklists.
 
 - **Cleaners** log in with **phone number + 6-digit PIN**. They see today's assigned sites (Fiji time), tick
   each checklist item or note why it wasn't done, report issues, **sign on screen** and submit.
-  They can edit and re-submit **until midnight Fiji time**; after that the checklist is locked.
+  **Once submitted, a checklist is final**; an unfinished draft locks at midnight Fiji time.
 - **Admins** log in with **email + password**. They manage sites, each site's checklist, and cleaners
   (phone, PIN, site assignments, deactivate), and review submissions with filters, a **PDF per submission**
   and a **CSV export**.
@@ -130,7 +130,7 @@ npm run test:e2e
 ```
 
 - `npm run test:e2e` starts `next start` on port 3100 (so run `npm run build` first), seeds `e2e-` fixtures
-  (2 sites × 5 items, 3 cleaners, an `e2e-admin@kaitech.test` admin) and deletes them all afterwards.
+  (2 sites × 5 items, 3 cleaners, an `e2e-admin@hallmark.test` admin) and deletes them all afterwards.
   Test cleaners use phones in the reserved **+679 700 xxxx** range — don't give real cleaners those numbers
   in the dev project.
 - `npm run test:unit` runs only the fast unit tests (phone normalisation, CSV quoting, Fiji dates).
@@ -186,19 +186,21 @@ Or drop real icons into `public/icons/` (`icon-192.png`, `icon-512.png`, `icon-m
 - **Snapshot on start:** opening a site's checklist calls `start_submission()`, which creates today's draft and copies
   the site's active items. Later checklist edits don't change existing submissions.
 - **Fiji day:** `fiji_today()` in SQL; `Pacific/Fiji` in code. One submission per cleaner/site/day (unique constraint).
-- **Submit:** the signature PNG is uploaded to the private `signatures` bucket at `{submission_id}/{revision}.png`,
+- **Submit (final):** the signature PNG is uploaded to the private `signatures` bucket at `{submission_id}/0.png`,
   then `submit_submission()` re-checks every rule in the database (all items ticked or noted, signature present,
-  today, assigned). Editing (`reopen_submission()`) needs a fresh signature; re-submit bumps `revision`.
+  today, assigned). There is no way back to draft, so a submitted checklist can't be changed by anyone.
 - **Security in the database:** RLS on every table; cleaners can only update `general_notes` and item `done`/`note`
   on their own **draft for today** at an assigned site. Status, revision and dates only change through the
-  functions above. After midnight Fiji time the RLS policies stop matching, so the row is read-only.
+  functions above. Once submitted (or after midnight Fiji time for a draft) the RLS policies stop matching,
+  so the row is read-only.
 
 ## Known limitations (v1)
 
 - Online only: autosave retries while offline and Submit is disabled until the connection is back; there's no
   offline queue.
-- "Edit" moves a submitted checklist back to draft. If the cleaner doesn't re-submit before midnight it stays a draft
-  (admins see "Editing (was submitted)" with the first-submitted time and the previous signature).
+- Submitted checklists can't be corrected — by the cleaner or an admin. A mistake means a note to the office.
+- The hidden login domain for cleaners is still `cleaners.kaitechfj.com` (never shown to anyone; changing it would
+  break existing cleaner logins).
 - Admins can't edit cleaners' submissions (by design for v1).
 - The admin list shows at most 500 rows per filter (CSV exports up to 10,000 submissions).
 - Out of scope: GPS, photos, clock in/out, SMS, multi-company, email summaries, supervisor role.

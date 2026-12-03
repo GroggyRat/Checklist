@@ -1,5 +1,8 @@
 # SPEC — Cleaner EOD Checklist (v1)
 
+> **Changed by Kartik, 2026-12-03:** rebranded KaiTech → **Hallmark**; submissions are **final once submitted**
+> (no "edit until midnight"). Rules 6–7, §1, §7, §8, §9 and §10 below are updated to match.
+
 > Source of truth for the build. The loop must NOT edit this file. If something here is
 > wrong or impossible, write it under "Questions for Kartik" in PROGRESS.md and stop.
 
@@ -7,12 +10,12 @@
 A mobile-first web app (installable PWA) for **one cleaning company**.
 - **Cleaners** log in with **phone number + 6-digit PIN**, see the sites they're assigned to,
   and fill in that site's **end-of-day (EOD) checklist**: tick each item, add notes/issues,
-  **sign on screen**, submit. They can edit their submission **until midnight Fiji time**.
+  **sign on screen**, submit. **Once submitted, a checklist is final** — it can’t be edited.
 - **Admins** log in with **email + password**, manage sites, write each site's checklist,
   manage cleaners (name, phone, PIN, site assignments), and pull **reports**:
   a **PDF per submission** and a **CSV export for a date range**.
 
-Working name: **KaiTech EOD**. Brand: KaiTech navy & blue (see §8).
+Working name: **Hallmark EOD**. Brand: navy & blue placeholders (see §8).
 
 ## 2. Stack (already set up — follow what's in the repo)
 - Next.js (App Router, TypeScript), Tailwind CSS
@@ -33,7 +36,7 @@ The Supabase project in `.env.local` must be a **dev/staging** project. Tests cr
 | Role | Logs in with | Can |
 |---|---|---|
 | `admin` | email + password | everything in §6 |
-| `cleaner` | phone + 6-digit PIN | see own assigned sites, fill/edit/submit own EOD for today, view own past submissions (read-only) |
+| `cleaner` | phone + 6-digit PIN | see own assigned sites, fill/submit own EOD for today, view own past submissions (read-only) |
 
 No self sign-up. Admins create cleaners. The first admin is created by the seed script.
 
@@ -93,10 +96,10 @@ Helper SQL functions:
 5. **Submit requires**: every item either ticked **or** has a note explaining why not; a signature drawn
    on screen; the cleaner's typed full name is shown next to the signature (pre-filled, read-only).
 6. **Signature**: drawn on a canvas pad, uploaded as PNG to private Storage bucket `signatures`
-   at `{submission_id}/{revision}.png`. Re-submitting requires signing again.
-7. **Editable until midnight Fiji time.** While `work_date = fiji_today()` the cleaner can edit a submitted
-   EOD; re-submitting bumps `revision` and `submitted_at` (keeps `first_submitted_at`).
-   After midnight it's read-only for the cleaner. **Enforce in RLS**, not just the UI.
+   at `{submission_id}/{revision}.png` (always `0.png` now that submissions are final).
+7. **Submitted = final.** Once submitted, nobody can change the checklist (there is no reopen). A *draft* can be
+   edited only while `work_date = fiji_today()`; after midnight an unsubmitted draft is locked.
+   **Enforce in RLS**, not just the UI.
 8. Cleaners can only see/change their own submissions, and only for sites they're assigned to.
 9. Admins can read everything; admins do not edit cleaner submissions in v1.
 
@@ -109,7 +112,7 @@ Helper SQL functions:
   *Not started / In progress / Submitted at 6:42 PM / Locked*. If only one site, go straight to it.
 - `/app/sites/[siteId]` — today's checklist: item rows with a large checkbox, label, optional description,
   "Add note" expanding a text field; "Issues to report" textarea; progress "7 / 12 done";
-  signature pad + Submit. After submit: success screen, "Edit (until midnight)" button.
+  signature pad + Submit (with a "can’t be changed after" warning). After submit: success screen; read-only.
 - `/app/history` — own past submissions, read-only.
 - Online-only: show a banner when offline and disable Submit until back online.
 
@@ -119,20 +122,20 @@ Helper SQL functions:
 - `/admin/cleaners` — list/add (name, phone, PIN), reset PIN, deactivate/reactivate, assign sites (multi-select).
 - `/admin/submissions` — table filterable by date range, site, cleaner, status; badge when items were missed
   or issues were reported; row opens detail.
-- `/admin/submissions/[id]` — full detail: items, notes, issues, signature image (signed URL), times, revision.
+- `/admin/submissions/[id]` — full detail: items, notes, issues, signature image (signed URL), submitted time.
   Button: **Download PDF**.
 - **Export CSV** button on the submissions list for the current filters/date range.
 
 ## 8. Look & feel
 - Tailwind theme tokens: `navy` `#0B1F3A`, `brand` `#1E6FD9`, plus neutral greys.
-  (Placeholders — Kartik will swap in the exact KaiTech hex values; keep colours in one place.)
-- Clean, high-contrast, large type on cleaner screens. App name "KaiTech EOD" in header.
+  (Placeholders — Kartik will swap in the exact Hallmark hex values; keep colours in one place.)
+- Clean, high-contrast, large type on cleaner screens. App name "Hallmark EOD" in header.
 - PWA: `manifest.webmanifest`, 192/512 icons (simple generated placeholder — navy square, blue tick),
   theme colour navy, `display: standalone`.
 
 ## 9. Reports
 - **PDF per submission** (`/api/submissions/[id]/pdf`, admin only, Node runtime, `@react-pdf/renderer`):
-  company/app name, site, cleaner, Fiji date, first-submitted and last-submitted times, revision,
+  company/app name, site, cleaner, Fiji date, submitted time,
   each item with ✓/✗ and note, issues to report, signature image, footer "Generated <timestamp>".
 - **CSV** (`/api/exports/submissions.csv?from=&to=&site=&cleaner=`, admin only): one row per
   submission item with columns: work_date, site, cleaner, phone, status, submitted_at, revision,
@@ -142,7 +145,7 @@ Helper SQL functions:
 - RLS enabled on every table; no table readable by `anon`.
 - Service role key never reaches the browser bundle (verify with a grep of `.next/static`).
 - Storage bucket `signatures` is private; reads go through short-lived signed URLs.
-- Midnight lock and own-rows-only enforced by RLS (tested by calling Supabase directly as a cleaner).
+- Submitted-is-final, the midnight lock on drafts, and own-rows-only enforced by RLS (tested by calling Supabase directly as a cleaner).
 - PIN lockout works (tested).
 - No secrets in git, logs, test output or PROGRESS.md.
 

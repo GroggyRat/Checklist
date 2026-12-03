@@ -26,13 +26,11 @@ export function ChecklistForm({
   initialItems,
   initialNotes,
   cleanerName,
-  isResubmit,
 }: {
   submissionId: string;
   initialItems: FormItem[];
   initialNotes: string;
   cleanerName: string;
-  isResubmit: boolean;
 }) {
   const router = useRouter();
   const online = useOnline();
@@ -47,7 +45,6 @@ export function ChecklistForm({
   const [showMissing, setShowMissing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [signed, setSigned] = useState(false);
   const sigRef = useRef<SignaturePadHandle>(null);
 
   // Latest values for the save functions.
@@ -197,10 +194,6 @@ export function ChecklistForm({
         </div>
       </div>
 
-      {isResubmit ? (
-        <Alert tone="amber">You’re editing a submitted checklist. Sign and submit again before midnight.</Alert>
-      ) : null}
-
       {/* Items */}
       {items.length === 0 ? (
         <Alert tone="blue">This site has no checklist items. Add any notes below, then sign and submit.</Alert>
@@ -296,12 +289,14 @@ export function ChecklistForm({
           </label>
           <Input id="signed-name" value={cleanerName} readOnly aria-readonly="true" className="bg-gray-50" />
         </div>
-        <SignaturePad ref={sigRef} onChange={(empty) => setSigned(!empty)} />
-        {isResubmit && !signed ? <p className="mt-1 text-sm text-gray-600">Please sign again to re-submit.</p> : null}
+        <SignaturePad ref={sigRef} />
       </Card>
 
       {error ? <Alert>{error}</Alert> : null}
 
+      <p className="text-center text-sm font-medium text-gray-700" data-testid="final-warning">
+        Check everything first — once submitted, this checklist can’t be changed.
+      </p>
       <Button
         type="button"
         size="lg"
@@ -311,7 +306,7 @@ export function ChecklistForm({
         aria-busy={submitting}
         data-testid="submit-checklist"
       >
-        {submitting ? "Submitting…" : !online ? "Offline – can’t submit" : isResubmit ? "Re-submit checklist" : "Submit checklist"}
+        {submitting ? "Submitting…" : !online ? "Offline – can’t submit" : "Submit checklist"}
       </Button>
     </div>
   );

@@ -34,7 +34,7 @@ export default async function HistoryDetail({ params }: { params: Promise<{ id: 
     .order("sort_order", { ascending: true });
 
   const status = cleanerStatus(sub, today);
-  const isToday = sub.work_date === today;
+  const isToday = sub.work_date === today && sub.status !== "submitted";
 
   return (
     <>
@@ -44,7 +44,7 @@ export default async function HistoryDetail({ params }: { params: Promise<{ id: 
       <PageTitle sub={formatWorkDate(sub.work_date)}>{sub.site?.name ?? "Site"}</PageTitle>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge tone={status.tone}>{status.label}</Badge>
-        {status.key === "locked" ? <span className="text-sm text-gray-600">Read-only after midnight (Fiji time)</span> : null}
+        {status.key === "submitted" ? <span className="text-sm text-gray-600">Final — can’t be changed</span> : null}
       </div>
       {isToday ? (
         <div className="mb-4">
@@ -53,13 +53,13 @@ export default async function HistoryDetail({ params }: { params: Promise<{ id: 
           </Link>
         </div>
       ) : null}
-      {status.key === "locked" && sub.status !== "submitted" ? (
+      {status.key === "locked" ? (
         <div className="mb-4">
-          <Alert tone="amber">This checklist was never submitted.</Alert>
+          <Alert tone="amber">This checklist was never submitted, and it’s locked now that the day is over.</Alert>
         </div>
       ) : null}
       <Card className="mb-4">
-        <SubmissionTimes firstSubmittedAt={sub.first_submitted_at} submittedAt={sub.submitted_at} revision={sub.revision} />
+        <SubmissionTimes submittedAt={sub.submitted_at} />
       </Card>
       <SubmissionItemsView items={items ?? []} generalNotes={sub.general_notes} />
     </>

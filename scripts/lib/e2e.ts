@@ -13,7 +13,7 @@ export const E2E_PREFIX = "e2e-";
 export const TEST_PHONE_PREFIX = "+679700"; // +679 700 xxxx is reserved for tests
 
 export const E2E = {
-  admin: { email: "e2e-admin@kaitech.test", password: "e2e-Admin-Pass-2026!", name: "e2e-Admin" },
+  admin: { email: "e2e-admin@hallmark.test", password: "e2e-Admin-Pass-2026!", name: "e2e-Admin" },
   sites: [
     { key: "alpha", name: "e2e-Site Alpha", address: "1 Test Street, Suva" },
     { key: "bravo", name: "e2e-Site Bravo", address: "2 Test Road, Nadi" },

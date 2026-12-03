@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND.appName,
-    short_name: "KaiTech EOD",
+    short_name: "Hallmark EOD",
     description: "End-of-day cleaning checklists",
     start_url: "/",
     scope: "/",

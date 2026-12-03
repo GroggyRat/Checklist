@@ -104,3 +104,16 @@ Kartik created his auth user in the Supabase dashboard (password never shared); 
 - **Full suite against the live site: 68/68 ✓** (`E2E_BASE_URL=https://checklist-sigma-puce.vercel.app`); afterwards
   only Kartik's admin remains, 0 sites/submissions.
 - Note: integration env vars are Production-only, so Preview deployments would have no Supabase config.
+
+## D04 Rebrand to Hallmark + submissions are final — 2026-12-03 (Fiji)
+Kartik's request ("rebrand to hallmark … once submitted that's that"). SPEC.md updated to match (his decision).
+- Migration `20261203000003_submissions_final.sql`: drops `reopen_submission()`; `submit_submission()` message no longer
+  mentions Edit. Applied to hosted + recorded. Cleaner UPDATE policies already require `status = 'draft'`, so a
+  submitted row is immediately read-only; drafts still lock at Fiji midnight.
+- UI: removed Edit button/action and "until midnight" copy; warning above Submit; history/detail/PDF show one
+  "Submitted" time (no first/last/revision). Status labels: past drafts = "Locked – not submitted".
+- PDF: added a declaration line above the signature (and the test now also checks the signature image is embedded).
+- Branding: app name "Hallmark EOD", manifest, metadata, README, package name. Hidden cleaner login domain unchanged.
+- Types regenerated from the hosted project.
+- Tests: replaced the edit/re-submit test with "submitted checklist is final" (UI + direct DB writes refused);
+  report tests now count only `e2e-` rows because the hosted project holds Kartik's own test data (left untouched).

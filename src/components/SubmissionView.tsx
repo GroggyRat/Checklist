@@ -1,4 +1,4 @@
-import { Badge, Card } from "@/components/ui";
+import { Card } from "@/components/ui";
 import { formatFijiDateTime } from "@/lib/fiji";
 
 export type ViewItem = {
@@ -59,31 +59,13 @@ export function SubmissionItemsView({ items, generalNotes }: { items: ViewItem[]
   );
 }
 
-export function SubmissionTimes({
-  firstSubmittedAt,
-  submittedAt,
-  revision,
-}: {
-  firstSubmittedAt: string | null;
-  submittedAt: string | null;
-  revision: number;
-}) {
+export function SubmissionTimes({ submittedAt }: { submittedAt: string | null }) {
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
-      <div>
-        <dt className="text-gray-500">First submitted</dt>
-        <dd className="font-medium">{formatFijiDateTime(firstSubmittedAt) || "—"}</dd>
-      </div>
-      <div>
-        <dt className="text-gray-500">Last submitted</dt>
-        <dd className="font-medium">{formatFijiDateTime(submittedAt) || "—"}</dd>
-      </div>
-      <div>
-        <dt className="text-gray-500">Revision</dt>
-        <dd className="font-medium" data-testid="revision">
-          <Badge tone="gray">{revision}</Badge>
-        </dd>
-      </div>
+    <dl className="text-sm">
+      <dt className="text-gray-500">Submitted</dt>
+      <dd className="font-medium" data-testid="submitted-at">
+        {formatFijiDateTime(submittedAt) || "Not submitted"}
+      </dd>
     </dl>
   );
 }

@@ -77,8 +77,7 @@ export type SubmissionRow = {
   submission_items: Array<{ id: string; label_snapshot: string; sort_order: number | null; done: boolean; note: string | null }>;
 };
 
-export function adminStatus(s: { status: string; first_submitted_at: string | null }) {
+export function adminStatus(s: { status: string }) {
   if (s.status === "submitted") return { label: "Submitted", tone: "green" as const };
-  if (s.first_submitted_at) return { label: "Editing (was submitted)", tone: "amber" as const };
   return { label: "Draft", tone: "blue" as const };
 }

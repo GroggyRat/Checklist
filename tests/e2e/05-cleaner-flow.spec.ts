@@ -1,6 +1,8 @@
 import { devices, expect, test } from "@playwright/test";
 import {
+  TINY_PNG,
   adminClient,
+  cleanerClient,
   drawSignature,
   loginCleanerKey,
   profileIdByPhone,
@@ -50,6 +52,7 @@ test("ticks, notes and issues autosave and survive a reload", async ({ page }) =
   await page.goto(`/app/sites/${await siteId("alpha")}`);
   await expect(page.getByTestId("progress")).toHaveText("0 / 5 done");
   await expect(page.getByTestId("checklist-item")).toHaveCount(5);
+  await expect(page.getByTestId("final-warning")).toContainText("can’t be changed");
   // description shows
   await expect(page.getByText("Replace liners")).toBeVisible();
 
@@ -120,7 +123,7 @@ test("submit is blocked until every item is ticked or explained and the cleaner 
   await drawSignature(page);
   await submit.click();
   await expect(page.getByTestId("submitted-banner")).toContainText(/Checklist submitted at \d{1,2}:\d{2} (AM|PM)/);
-  await expect(page.getByRole("button", { name: "Edit (until midnight)" })).toBeVisible();
+  await expect(page.getByTestId("submitted-banner")).toContainText("This checklist is now final");
 
   const admin = adminClient();
   const cid = await profileIdByPhone(cleaner("one").phone);
@@ -139,43 +142,37 @@ test("submit is blocked until every item is ticked or explained and the cleaner 
   expect(blob!.size).toBeGreaterThan(500);
 });
 
-test("edit after submit, re-sign and re-submit bumps the revision", async ({ page }) => {
+test("a submitted checklist is final: no edit in the app, and the database refuses changes", async ({ page }) => {
   await loginCleanerKey(page, "one");
   const sid = await siteId("alpha");
+  await page.goto(`/app/sites/${sid}`);
+  await expect(page.getByTestId("submitted-banner")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Edit/ })).toHaveCount(0);
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await expect(page.getByTestId("submit-checklist")).toHaveCount(0);
+  await page.goto("/app");
+  await expect(page.getByTestId("site-card").filter({ hasText: "e2e-Site Alpha" })).toContainText("Submitted at");
+
+  // Same day, straight to Supabase as the cleaner: every write is refused.
   const admin = adminClient();
   const cid = await profileIdByPhone(cleaner("one").phone);
-  const { data: before } = await admin.from("submissions").select("first_submitted_at").eq("cleaner_id", cid).eq("site_id", sid).single();
-
-  await page.goto(`/app/sites/${sid}`);
-  await page.getByRole("button", { name: "Edit (until midnight)" }).click();
-  await expect(page.getByText("You’re editing a submitted checklist")).toBeVisible();
-  await expect(page.getByRole("checkbox", { name: /Clean bathrooms/ })).toBeChecked();
-  await page.getByRole("checkbox", { name: /Mop hard floors/ }).check();
-  await expect(page.getByTestId("save-state")).toHaveText("Saved");
-
-  // Must sign again
-  await page.getByTestId("submit-checklist").click();
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Please sign before submitting.");
-  await drawSignature(page);
-  await page.getByTestId("submit-checklist").click();
-  await expect(page.getByTestId("submitted-banner")).toBeVisible();
-
-  const { data: after } = await admin
+  const { data: before } = await admin
     .from("submissions")
-    .select("id, revision, status, signature_path, first_submitted_at, submitted_at")
+    .select("id, general_notes, status, submitted_at")
     .eq("cleaner_id", cid)
     .eq("site_id", sid)
     .single();
-  expect(after!.revision).toBe(1);
-  expect(after!.status).toBe("submitted");
-  expect(after!.signature_path).toBe(`${after!.id}/1.png`);
-  expect(after!.first_submitted_at).toBe(before!.first_submitted_at);
-  expect(new Date(after!.submitted_at!).getTime()).toBeGreaterThan(new Date(after!.first_submitted_at!).getTime());
-  const { data: files } = await admin.storage.from("signatures").list(after!.id);
-  expect(files!.map((f) => f.name).sort()).toEqual(["0.png", "1.png"]);
-
-  await page.goto("/app");
-  await expect(page.getByTestId("site-card").filter({ hasText: "e2e-Site Alpha" })).toContainText("Submitted at");
+  const client = await cleanerClient("one");
+  const upd = await client.from("submissions").update({ general_notes: "changed later" }).eq("id", before!.id).select("id");
+  expect(upd.data ?? []).toEqual([]);
+  const items = await client.from("submission_items").update({ done: false }).eq("submission_id", before!.id).select("id");
+  expect(items.data ?? []).toEqual([]);
+  const again = await client.rpc("submit_submission", { p_submission_id: before!.id });
+  expect(again.error?.message).toContain("already been submitted");
+  const sig = await client.storage.from("signatures").upload(`${before!.id}/1.png`, TINY_PNG, { contentType: "image/png" });
+  expect(sig.error).not.toBeNull();
+  const { data: after } = await admin.from("submissions").select("id, general_notes, status, submitted_at").eq("id", before!.id).single();
+  expect(after).toEqual(before);
 });
 
 test("offline: banner shows and Submit is disabled", async ({ page, context }) => {

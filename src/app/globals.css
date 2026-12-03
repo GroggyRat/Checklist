@@ -2,7 +2,7 @@
 
 /*
  * Brand colours live here and only here. Swap these hex values for the exact
- * KaiTech palette and every screen, the PWA manifest aside, picks them up.
+ * Hallmark palette and every screen, the PWA manifest aside, picks them up.
  * (The manifest/theme-color uses src/lib/brand.ts — keep both in sync.)
  */
 @theme {

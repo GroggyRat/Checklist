@@ -40,12 +40,7 @@ export default async function HistoryPage() {
                     <p className="truncate font-semibold text-navy">{s.site?.name ?? "Site"}</p>
                     <p className="text-sm text-gray-600">{formatWorkDate(s.work_date)}</p>
                   </div>
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge tone={status.tone}>{status.label}</Badge>
-                    {status.key === "locked" ? (
-                      <span className="text-xs text-gray-500">{s.status === "submitted" ? "Submitted" : "Not submitted"}</span>
-                    ) : null}
-                  </div>
+                  <Badge tone={status.tone}>{status.label}</Badge>
                 </Link>
               </li>
             );

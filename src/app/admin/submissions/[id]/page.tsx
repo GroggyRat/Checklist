@@ -71,7 +71,7 @@ export default async function SubmissionDetail({ params }: { params: Promise<{ i
                 <dd className="font-medium">{formatFijiPhone(sub.cleaner?.phone)}</dd>
               </div>
             </dl>
-            <SubmissionTimes firstSubmittedAt={sub.first_submitted_at} submittedAt={sub.submitted_at} revision={sub.revision} />
+            <SubmissionTimes submittedAt={sub.submitted_at} />
           </Card>
           <SubmissionItemsView items={items ?? []} generalNotes={sub.general_notes} />
         </div>

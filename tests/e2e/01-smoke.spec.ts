@@ -4,7 +4,7 @@ import { trackConsoleErrors } from "../support/helpers";
 test("login page renders with both tabs and the brand", async ({ page }) => {
   const errors = trackConsoleErrors(page);
   await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "KaiTech EOD" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hallmark EOD" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Cleaner" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByLabel("Phone number")).toBeVisible();
   await expect(page.getByLabel("6-digit PIN")).toHaveAttribute("type", "password");
@@ -32,7 +32,7 @@ test("PWA manifest is valid and icons load", async ({ request, page }) => {
   const res = await request.get("/manifest.webmanifest");
   expect(res.ok()).toBeTruthy();
   const m = await res.json();
-  expect(m.name).toBe("KaiTech EOD");
+  expect(m.name).toBe("Hallmark EOD");
   expect(m.display).toBe("standalone");
   expect(m.start_url).toBe("/");
   expect(m.theme_color.toLowerCase()).toBe("#0b1f3a");

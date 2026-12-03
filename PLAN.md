@@ -139,5 +139,9 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
   Import the repo, add the env vars listed in README, set Supabase Site URL. Smoke-test login on a phone
   and "Add to Home Screen".
 
+- [x] **D04 Rebrand to Hallmark; submissions final once submitted** (Kartik's request, 2026-12-03)
+  Remove "Edit (until midnight)"/reopen (migration `20261203000003_submissions_final.sql`), Hallmark branding.
+  *Done when:* full e2e green, incl. a test that the DB refuses any change to a submitted checklist.
+
 - [x] **D03 Create the first real admin** (needs Kartik's admin email)
   Fill `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local`, run `npm run seed`, log in on the Admin tab.

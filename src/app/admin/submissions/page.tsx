@@ -125,7 +125,6 @@ export default async function SubmissionsPage({
                     <td className="px-3 py-2">
                       <Badge tone={status.tone}>{status.label}</Badge>
                       {s.submitted_at ? <span className="ml-1 text-xs text-gray-500">{formatFijiTime(s.submitted_at)}</span> : null}
-                      {s.revision > 0 ? <span className="ml-1 text-xs text-gray-500">rev {s.revision}</span> : null}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">{done} / {total}</td>
                     <td className="space-x-1 px-3 py-2">

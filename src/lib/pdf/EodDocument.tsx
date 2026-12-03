@@ -10,9 +10,7 @@ export type PdfData = {
   cleanerPhone: string;
   workDate: string;
   status: string;
-  firstSubmitted: string;
-  lastSubmitted: string;
-  revision: number;
+  submitted: string;
   items: Array<{ label: string; done: boolean; note: string | null }>;
   generalNotes: string | null;
   signature: Buffer | null;
@@ -35,6 +33,7 @@ const s = StyleSheet.create({
   itemNote: { color: "#374151", fontSize: 9, marginTop: 2 },
   box: { borderWidth: 0.5, borderColor: "#d1d5db", borderRadius: 3, padding: 8 },
   sig: { width: 220, height: 90, objectFit: "contain" },
+  declaration: { fontSize: 9, color: "#374151", marginBottom: 6 },
   footer: {
     position: "absolute",
     bottom: 24,
@@ -88,9 +87,7 @@ export function EodDocument({ d }: { d: PdfData }) {
           <Meta label="Date (Fiji)" value={d.workDate} />
           <Meta label="Cleaner" value={d.cleanerPhone ? `${d.cleanerName} (${d.cleanerPhone})` : d.cleanerName} />
           <Meta label="Status" value={d.status} />
-          <Meta label="First submitted" value={d.firstSubmitted} />
-          <Meta label="Last submitted" value={d.lastSubmitted} />
-          <Meta label="Revision" value={String(d.revision)} />
+          <Meta label="Submitted" value={d.submitted} />
           <Meta label="Items done" value={`${done} / ${d.items.length}`} />
         </View>
 
@@ -113,6 +110,10 @@ export function EodDocument({ d }: { d: PdfData }) {
 
         <View wrap={false}>
           <Text style={s.h2}>Signature</Text>
+          <Text style={s.declaration}>
+            I confirm this checklist is a true record of the work done at {d.siteName} on {d.workDate}.
+            {d.status === "Submitted" ? ` Submitted ${d.submitted} (Fiji time). Submitted checklists are final and can’t be changed.` : ""}
+          </Text>
           <View style={s.box}>
             {d.signature ? (
               // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image, not an HTML img
