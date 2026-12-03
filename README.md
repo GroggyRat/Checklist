@@ -79,6 +79,11 @@ Optionally regenerate the TypeScript types after schema changes:
 npm run db:types
 ```
 
+> **Grants:** newer hosted Supabase projects don't give the API roles table/function privileges by default
+> (the local Docker image does). Migrations `20261203000001_explicit_grants.sql` and `…02_revoke_truncate.sql`
+> grant exactly what the app needs. Any **new table** needs its own `grant … to authenticated / service_role`
+> in its migration, or the app will get "permission denied".
+
 Schema changes always go in a **new** file in `supabase/migrations/` — never edit one that's been pushed.
 
 ### Supabase dashboard settings (important for PIN logins)
@@ -133,6 +138,8 @@ npm run test:e2e
   (or set `PW_CHROMIUM_PATH` to an existing Chromium binary).
 - `KEEP_E2E_DATA=1 npm run test:e2e` keeps the fixtures for poking around afterwards;
   `npm run seed -- --e2e-cleanup` removes them.
+- Behind an HTTPS proxy (e.g. a sandboxed CI/agent container), also set `NODE_USE_ENV_PROXY=1` (Node ≥ 22.21) and
+  `PW_PROXY_SERVER=$HTTPS_PROXY` so the server and the test browser reach Supabase.
 - `npm run check:bundle` (after a build) proves the service role key isn't in the browser bundle.
 
 ### Running everything locally without a hosted project

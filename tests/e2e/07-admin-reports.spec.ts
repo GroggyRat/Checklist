@@ -62,7 +62,8 @@ test("admin filters submissions and opens the detail with signature", async ({ p
   const img = page.getByTestId("signature-img");
   await expect(img).toBeVisible();
   expect(await img.getAttribute("src")).toContain("token=");
-  expect(await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  // The image comes from Supabase Storage over the network: wait for it to decode.
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
   expect(errors).toEqual([]);
 });
 

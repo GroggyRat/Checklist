@@ -99,13 +99,15 @@ test("admin changes a cleaner's site assignments", async ({ page }) => {
   await loginAdmin(page);
   await page.goto("/admin/cleaners");
   const row = page.locator('[data-testid="cleaner-row"][data-cleaner-name="e2e-Cleaner Three"]');
-  await expect(row).toContainText("Sites: e2e-Site Bravo");
+  await expect(row.getByText(/^Sites:/)).toHaveText("Sites: e2e-Site Bravo");
   await row.getByText("Manage").click();
   const sites = row.getByRole("form", { name: "Sites for e2e-Cleaner Three" });
   await sites.getByLabel("e2e-Site Alpha").check();
   await sites.getByRole("button", { name: "Save sites" }).click();
-  await expect(row).toContainText(/Sites: e2e-Site (Alpha, e2e-Site Bravo|Bravo, e2e-Site Alpha)/);
+  await expect(sites.getByRole("status")).toHaveText("Sites updated");
+  await expect(row.getByText(/^Sites:/)).toHaveText(/^Sites: e2e-Site (Alpha, e2e-Site Bravo|Bravo, e2e-Site Alpha)$/);
   await sites.getByLabel("e2e-Site Alpha").uncheck();
   await sites.getByRole("button", { name: "Save sites" }).click();
-  await expect(row).toContainText("Sites: e2e-Site Bravo");
+  // Exact match: "Sites: e2e-Site Bravo, e2e-Site Alpha" must not pass.
+  await expect(row.getByText(/^Sites:/)).toHaveText("Sites: e2e-Site Bravo");
 });

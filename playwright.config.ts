@@ -7,6 +7,9 @@ const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 // Optional: point at an already-installed Chromium instead of `npx playwright install`.
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+// Optional: route the test browser through an HTTP(S) proxy (only needed in sandboxed environments).
+const proxy = process.env.PW_PROXY_SERVER ? { server: process.env.PW_PROXY_SERVER, bypass: "localhost,127.0.0.1" } : undefined;
+const launchOptions = executablePath ? { executablePath } : {};
 
 export default defineConfig({
   testDir: "./tests",
@@ -23,14 +26,15 @@ export default defineConfig({
     baseURL,
     trace: "off",
     screenshot: "only-on-failure",
-    launchOptions: executablePath ? { executablePath } : {},
+    launchOptions,
+    proxy, // applies to browser pages and to API requests (the `request` fixture)
   },
   projects: [
     { name: "unit", testMatch: /.*\.unit\.spec\.ts/ },
     {
       name: "e2e",
       testMatch: /e2e\/.*\.spec\.ts/,
-      use: { ...devices["Desktop Chrome"], launchOptions: executablePath ? { executablePath } : {} },
+      use: { ...devices["Desktop Chrome"], launchOptions },
     },
   ],
   webServer: process.env.E2E_BASE_URL

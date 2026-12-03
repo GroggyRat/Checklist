@@ -128,7 +128,7 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
 ## Discovered
 <!-- The loop adds small follow-up tasks here, e.g. "- [ ] D01 …" -->
 
-- [ ] **D01 Connect the hosted dev/staging Supabase project** (needs Kartik)
+- [x] **D01 Connect the hosted dev/staging Supabase project** (needs Kartik)
   Create `.env.local` from `.env.example` with the dev/staging project's URL/keys and `SEED_ADMIN_*`;
   `npx supabase link --project-ref <ref>`; `npm run db:push`; apply the dashboard settings in README
   ("Supabase dashboard settings"); `npm run seed`; `npm run db:types` (should produce no diff).
@@ -138,3 +138,6 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
 - [ ] **D02 Deploy to Vercel** (needs Kartik — the loop never deploys)
   Import the repo, add the env vars listed in README, set Supabase Site URL. Smoke-test login on a phone
   and "Add to Home Screen".
+
+- [ ] **D03 Create the first real admin** (needs Kartik's admin email)
+  Fill `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local`, run `npm run seed`, log in on the Admin tab.

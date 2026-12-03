@@ -63,3 +63,30 @@ project is connected yet. Hosted hook-up is D01.
 | Midnight lock + own-rows-only in RLS | Tests `06 › …another cleaner's submission…`, `…can't update yesterday's…`, `…forge protected columns…`, `…not assigned…` call Supabase directly as a cleaner |
 | PIN lockout | Tests `02 › 5 wrong PINs locks…`, `…locked phone is refused even with the right PIN` |
 | No secrets in git/logs/tests/PROGRESS | `.env*` git-ignored (except `.env.example`, no values); seed/test output prints no keys; only local-dev keys used |
+
+## D01 Connect hosted Supabase — 2026-12-03 (Fiji)
+
+Project **Checklist** (`okobviuddrylndbsekjy`, Sydney, free plan) created by Kartik in org `kaitechfj`.
+Done from a cloud session via the Supabase Management API (token saved as a network secret on the session
+environment, never in chat/git):
+- Applied migrations 01–03 and recorded them in `supabase_migrations.schema_migrations` (so `supabase db push`
+  sees them as applied).
+- **New:** `20261203000001_explicit_grants.sql` — hosted projects no longer auto-grant table/function privileges to
+  `authenticated` / `service_role` (local Docker still does), so everything failed with "permission denied".
+  Grants are least-privilege and mirror migration 02 (cleaners: SELECT on submissions/items + UPDATE on the
+  editable columns only).
+- **New:** `20261203000002_revoke_truncate.sql` — hosted defaults also gave `authenticated` TRUNCATE/TRIGGER/REFERENCES;
+  TRUNCATE bypasses RLS, so revoked (plus default privileges).
+- Auth config: `disable_signup = true`. Already OK by default: min password length 6, no required characters,
+  leaked-password (HIBP) check off. Rate limits left at defaults (`/token` 150 per 5 min per IP).
+  `site_url` still `http://localhost:3000` → set to the Vercel URL in D02.
+- `.env.local` written with the project URL + legacy anon/service_role keys (local Docker values kept in
+  `.env.local.docker`; both git-ignored).
+
+**Result against hosted:** `npm run test:e2e` ✓ **68/68**, `npm run check:bundle` ✓, teardown leaves 0 rows / 0 auth users.
+
+Test fixes (timing exposed by the real network, no app changes): exact-match the cleaner's "Sites:" line after
+saving assignments (the old `toContainText` passed before the save landed); poll for the signed-URL signature image.
+Playwright gained opt-in `PW_PROXY_SERVER` (`use.proxy`) for sandboxed runs; the server needs `NODE_USE_ENV_PROXY=1`.
+
+Still open: D02 (Vercel), D03 (first real admin — needs Kartik's email).
