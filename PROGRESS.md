@@ -128,3 +128,14 @@ app now runs on project **Checklist** (`ztgiajytrtaalpdwesae`, Sydney, free plan
   new project's values and redeployed. (The other `POSTGRES_*`/`SUPABASE_*` vars from the old integration are unused.)
 - Full e2e suite (68/68) green against https://checklist-sigma-puce.vercel.app on the new project.
 - Still to do: create the first admin in the new project.
+
+## D06 Vancouver time — 2026-12-14 (Fiji)
+Hallmark runs in Vancouver, so the app's day now follows `America/Vancouver` instead of `Pacific/Fiji`.
+B.C. has been on UTC-7 year-round since 8 March 2026 (no fall-back); Node's ICU and Supabase's Postgres tzdata both
+already report UTC-7 for December.
+- Code: `FIJI_TZ` = `America/Vancouver` (helper names kept to avoid a wide rename); PDF labels say "Pacific Time";
+  unit test updated (23/23 ✓), typecheck + lint ✓.
+- DB: `20261214000001_vancouver_time.sql` redefines `fiji_today()` (every RLS policy picks it up) and the
+  `submit_submission` lock message. **Must be run on the live project (`ztgiajytrtaalpdwesae`) by hand** — that
+  Supabase account isn't connected to Claude.
+- Not changed: cleaner logins still use Fiji phone numbers (+679, 7 digits).

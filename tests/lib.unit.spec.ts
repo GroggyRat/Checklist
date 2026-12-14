@@ -50,10 +50,13 @@ test.describe("csv", () => {
 });
 
 test.describe("fiji dates", () => {
-  test("fijiToday uses Pacific/Fiji, not the machine clock", () => {
-    // 2026-06-30 13:00 UTC is 2026-07-01 01:00 in Fiji (UTC+12).
-    expect(fijiToday(new Date("2026-06-30T13:00:00Z"))).toBe("2026-07-01");
-    expect(fijiToday(new Date("2026-06-30T11:59:00Z"))).toBe("2026-06-30");
+  test("fijiToday uses America/Vancouver, not the machine clock", () => {
+    // 2026-07-01 07:00 UTC is 2026-07-01 00:00 in Vancouver (UTC-7).
+    expect(fijiToday(new Date("2026-07-01T07:00:00Z"))).toBe("2026-07-01");
+    expect(fijiToday(new Date("2026-07-01T06:59:00Z"))).toBe("2026-06-30");
+    // B.C. stays on UTC-7 all year since March 2026 (no fall-back), so December is UTC-7 too.
+    expect(fijiToday(new Date("2026-12-15T07:00:00Z"))).toBe("2026-12-15");
+    expect(fijiToday(new Date("2026-12-15T06:59:00Z"))).toBe("2026-12-14");
   });
   test("addDays", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");

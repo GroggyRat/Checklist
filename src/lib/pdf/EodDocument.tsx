@@ -84,7 +84,7 @@ export function EodDocument({ d }: { d: PdfData }) {
 
         <View style={s.metaGrid}>
           <Meta label="Site" value={d.siteAddress ? `${d.siteName} — ${d.siteAddress}` : d.siteName} />
-          <Meta label="Date (Fiji)" value={d.workDate} />
+          <Meta label="Date (Pacific Time)" value={d.workDate} />
           <Meta label="Cleaner" value={d.cleanerPhone ? `${d.cleanerName} (${d.cleanerPhone})` : d.cleanerName} />
           <Meta label="Status" value={d.status} />
           <Meta label="Submitted" value={d.submitted} />
@@ -112,7 +112,7 @@ export function EodDocument({ d }: { d: PdfData }) {
           <Text style={s.h2}>Signature</Text>
           <Text style={s.declaration}>
             I confirm this checklist is a true record of the work done at {d.siteName} on {d.workDate}.
-            {d.status === "Submitted" ? ` Submitted ${d.submitted} (Fiji time). Submitted checklists are final and can’t be changed.` : ""}
+            {d.status === "Submitted" ? ` Submitted ${d.submitted} (Pacific Time). Submitted checklists are final and can’t be changed.` : ""}
           </Text>
           <View style={s.box}>
             {d.signature ? (
@@ -126,7 +126,7 @@ export function EodDocument({ d }: { d: PdfData }) {
         </View>
 
         <View style={s.footer} fixed>
-          <Text>Generated {d.generatedAt} (Fiji time)</Text>
+          <Text>Generated {d.generatedAt} (Pacific Time)</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>

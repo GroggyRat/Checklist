@@ -13,12 +13,12 @@ type SubLike = {
   first_submitted_at: string | null;
 } | null | undefined;
 
-/** Cleaner-facing status for a site/day. `today` is the Fiji date (YYYY-MM-DD). */
+/** Cleaner-facing status for a site/day. `today` is the Vancouver date (YYYY-MM-DD). */
 export function cleanerStatus(sub: SubLike, today: string): StatusInfo {
   if (!sub) return { key: "not_started", label: "Not started", tone: "gray" };
   if (sub.status === "submitted")
     return { key: "submitted", label: `Submitted at ${formatFijiTime(sub.submitted_at)}`, tone: "green" };
-  // A draft from a previous Fiji day can no longer be finished.
+  // A draft from a previous Vancouver day can no longer be finished.
   if (sub.work_date < today) return { key: "locked", label: "Locked – not submitted", tone: "navy" };
   return { key: "in_progress", label: "In progress", tone: "blue" };
 }

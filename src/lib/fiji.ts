@@ -1,6 +1,8 @@
-export const FIJI_TZ = "Pacific/Fiji";
+// Hallmark runs in Vancouver: all "today" logic and times use Pacific Time (UTC-7 year-round since March 2026).
+// (Helper names still say "fiji" from the original Fiji build.)
+export const FIJI_TZ = "America/Vancouver";
 
-/** Today's date in Fiji as YYYY-MM-DD. Never use the machine's local date. */
+/** Today's date in Vancouver as YYYY-MM-DD. Never use the machine's local date. */
 export function fijiToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: FIJI_TZ,
@@ -28,7 +30,7 @@ export function formatWorkDate(isoDate: string): string {
   }).format(d);
 }
 
-/** "6:42 PM" in Fiji time. */
+/** "6:42 PM" in Vancouver time. */
 export function formatFijiTime(ts: string | null | undefined): string {
   if (!ts) return "";
   return new Intl.DateTimeFormat("en-US", {
@@ -38,7 +40,7 @@ export function formatFijiTime(ts: string | null | undefined): string {
   }).format(new Date(ts));
 }
 
-/** "2 Dec 2026, 6:42 PM" in Fiji time. */
+/** "2 Dec 2026, 6:42 PM" in Vancouver time. */
 export function formatFijiDateTime(ts: string | null | undefined): string {
   if (!ts) return "";
   return new Intl.DateTimeFormat("en-GB", {

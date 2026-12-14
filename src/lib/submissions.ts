@@ -22,7 +22,7 @@ function get(p: Params, key: string): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
 }
 
-/** Parses filters from the URL. Date range defaults to today (Fiji). */
+/** Parses filters from the URL. Date range defaults to today (Vancouver). */
 export function parseFilters(p: Params): Filters {
   const today = fijiToday();
   let from = isIsoDate(get(p, "from")) ? get(p, "from") : today;
