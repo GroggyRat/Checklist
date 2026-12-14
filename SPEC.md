@@ -2,6 +2,8 @@
 
 > **Changed by Kartik, 2026-12-03:** rebranded KaiTech → **Hallmark**; submissions are **final once submitted**
 > (no "edit until midnight"). Rules 6–7, §1, §7, §8, §9 and §10 below are updated to match.
+> **Changed by Kartik, 2026-12-14:** the business is in **Canada (Vancouver, BC)**. "Today" = the date in
+> `America/Vancouver`; cleaner phones are Canadian (+1, 10 digits). Phone and time rules below are updated to match.
 
 > Source of truth for the build. The loop must NOT edit this file. If something here is
 > wrong or impossible, write it under "Questions for Kartik" in PROGRESS.md and stop.
@@ -43,11 +45,12 @@ No self sign-up. Admins create cleaners. The first admin is created by the seed 
 ## 4. Auth design (phone + PIN on Supabase)
 Supabase has no native phone+PIN login, so:
 - Each cleaner is a Supabase Auth user with a **synthetic email**:
-  `<E.164 digits without +>@<CLEANER_EMAIL_DOMAIN>` e.g. `6797123456@cleaners.kaitechfj.com`,
+  `<E.164 digits without +>@<CLEANER_EMAIL_DOMAIN>` e.g. `16045551234@cleaners.kaitechfj.com`,
   and **password = their 6-digit PIN**. Created server-side with the service role
   (`auth.admin.createUser`, `email_confirm: true`) so no email is ever sent.
-- **Phone normalisation** (Fiji): strip spaces/dashes; accept `7123456`, `679 712 3456`, `+6797123456`
-  → store `+6797123456`. Local part must be exactly 7 digits. Reject anything else with a clear message.
+- **Phone normalisation** (Canada): strip spaces/dashes/dots/brackets; accept `604 555 1234`, `(604) 555-1234`,
+  `1 604 555 1234`, `+16045551234` → store `+16045551234`. Must be 10 digits (area code and exchange can't
+  start with 0 or 1). Reject anything else with a clear message. Display as `(604) 555-1234`.
 - Cleaner login is a **server action** that:
   1. normalises the phone,
   2. checks `login_attempts` — if `locked_until > now()`, refuse ("Too many attempts, try again in N minutes"),
@@ -83,22 +86,22 @@ All tables: `id uuid pk default gen_random_uuid()` unless noted, `created_at tim
 
 Helper SQL functions:
 - `is_admin()` — `security definer`, returns true if `auth.uid()` has an active admin profile.
-- `fiji_today()` — `(now() at time zone 'Pacific/Fiji')::date`. **All "today" logic uses this, never the server/browser clock.**
+- `app_today()` — `(now() at time zone 'America/Vancouver')::date` (`fiji_today()` is a legacy alias for it). **All "today" logic uses this, never the server/browser clock.**
 
 ## 6. Business rules
 1. **Checklists are per site.** Admin adds, edits, reorders (up/down buttons) and deactivates items.
    Deactivated items disappear from new drafts but stay in history.
 2. **Snapshot on start.** When a cleaner opens a site's checklist for today and no submission exists,
-   create a `draft` submission with `work_date = fiji_today()` and copy the site's active items into
+   create a `draft` submission with `work_date = app_today()` and copy the site's active items into
    `submission_items` (label + order). Later checklist edits don't change existing submissions.
-3. **One submission per cleaner per site per Fiji day** (enforced by the unique constraint).
+3. **One submission per cleaner per site per day (Vancouver time)** (enforced by the unique constraint).
 4. **Autosave**: ticks and notes save as the cleaner goes (debounced), so a dropped connection loses little.
 5. **Submit requires**: every item either ticked **or** has a note explaining why not; a signature drawn
    on screen; the cleaner's typed full name is shown next to the signature (pre-filled, read-only).
 6. **Signature**: drawn on a canvas pad, uploaded as PNG to private Storage bucket `signatures`
    at `{submission_id}/{revision}.png` (always `0.png` now that submissions are final).
 7. **Submitted = final.** Once submitted, nobody can change the checklist (there is no reopen). A *draft* can be
-   edited only while `work_date = fiji_today()`; after midnight an unsubmitted draft is locked.
+   edited only while `work_date = app_today()`; after midnight (Vancouver time) an unsubmitted draft is locked.
    **Enforce in RLS**, not just the UI.
 8. Cleaners can only see/change their own submissions, and only for sites they're assigned to.
 9. Admins can read everything; admins do not edit cleaner submissions in v1.
@@ -108,7 +111,7 @@ Helper SQL functions:
 - `/login` — two tabs: "Cleaner" (phone + PIN, numeric keypad, PIN masked) and "Admin" (email + password).
 
 **Cleaner (`/app`)** — mobile-first, big tap targets (min 44px), works one-handed
-- `/app` — "Today" (Fiji date shown): list of assigned sites, each with status
+- `/app` — "Today" (Vancouver date shown): list of assigned sites, each with status
   *Not started / In progress / Submitted at 6:42 PM / Locked*. If only one site, go straight to it.
 - `/app/sites/[siteId]` — today's checklist: item rows with a large checkbox, label, optional description,
   "Add note" expanding a text field; "Issues to report" textarea; progress "7 / 12 done";
@@ -135,7 +138,7 @@ Helper SQL functions:
 
 ## 9. Reports
 - **PDF per submission** (`/api/submissions/[id]/pdf`, admin only, Node runtime, `@react-pdf/renderer`):
-  company/app name, site, cleaner, Fiji date, submitted time,
+  company/app name, site, cleaner, date, submitted time (Pacific time),
   each item with ✓/✗ and note, issues to report, signature image, footer "Generated <timestamp>".
 - **CSV** (`/api/exports/submissions.csv?from=&to=&site=&cleaner=`, admin only): one row per
   submission item with columns: work_date, site, cleaner, phone, status, submitted_at, revision,

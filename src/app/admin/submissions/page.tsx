@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { adminStatus, filtersToQuery, parseFilters, querySubmissions } from "@/lib/submissions";
-import { formatFijiTime, formatWorkDate } from "@/lib/fiji";
+import { formatLocalTime, formatWorkDate } from "@/lib/time";
 import { Alert, Badge, EmptyState, PageTitle, buttonClass, inputClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Submissions" };
@@ -124,7 +124,7 @@ export default async function SubmissionsPage({
                     <td className="px-3 py-2">{s.cleaner?.full_name}</td>
                     <td className="px-3 py-2">
                       <Badge tone={status.tone}>{status.label}</Badge>
-                      {s.submitted_at ? <span className="ml-1 text-xs text-gray-500">{formatFijiTime(s.submitted_at)}</span> : null}
+                      {s.submitted_at ? <span className="ml-1 text-xs text-gray-500">{formatLocalTime(s.submitted_at)}</span> : null}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">{done} / {total}</td>
                     <td className="space-x-1 px-3 py-2">

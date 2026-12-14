@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fijiToday, formatWorkDate } from "@/lib/fiji";
+import { appToday, formatWorkDate } from "@/lib/time";
 import { cleanerStatus } from "@/lib/status";
 import { Alert, Badge, Card, PageTitle, buttonClass } from "@/components/ui";
 import { SubmissionItemsView, SubmissionTimes } from "@/components/SubmissionView";
@@ -17,7 +17,7 @@ export default async function HistoryDetail({ params }: { params: Promise<{ id: 
   if (!UUID.test(id)) notFound();
   const profile = await requireCleaner();
   const supabase = await createClient();
-  const today = fijiToday();
+  const today = appToday();
 
   const { data: sub } = await supabase
     .from("submissions")

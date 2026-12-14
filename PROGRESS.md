@@ -128,3 +128,15 @@ app now runs on project **Checklist** (`ztgiajytrtaalpdwesae`, Sydney, free plan
   new project's values and redeployed. (The other `POSTGRES_*`/`SUPABASE_*` vars from the old integration are unused.)
 - Full e2e suite (68/68) green against https://checklist-sigma-puce.vercel.app on the new project.
 - Still to do: create the first admin in the new project.
+
+## D06 Canada: Vancouver time + Canadian phones — 2026-12-14
+Kartik's request ("change system to Canada"; chose Pacific / Vancouver). SPEC.md updated to match.
+- Migration `20261214000001_canada_pacific.sql`: new `app_today()` (America/Vancouver); `fiji_today()` kept as an alias
+  so existing RLS policies/functions switch with it; lock message reworded; phone check now `+1` + 10 digits
+  (legacy `+679` rows still allowed so they can be edited/deactivated). Applied to hosted + recorded; types regenerated.
+- Code: `src/lib/fiji.ts` → `src/lib/time.ts` (`appToday`, `formatLocalTime`, `formatLocalDateTime`, en-CA dates);
+  `normalizePhone`/`formatPhone` for Canadian numbers, shown as `(604) 555-1234`. PDF says "Pacific time".
+- Found: the tz database (2026e) and Postgres both have BC on permanent UTC-7 from Nov 2026; the app follows the tz
+  data, and the unit test uses dates every tz version agrees on.
+- Tests: fixtures use fictional 604-555-01xx numbers. Full suite 73/73.
+- Admins added: kartik@kaitechfj.com, sahil@hallmarkjanitorial.com. Kartik's old test cleaner (+679 999 1115) left as is.

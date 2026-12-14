@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { adminClient, loginAdmin, loginCleaner, logout } from "../support/helpers";
 
 function randomTestPhone() {
-  // +679 700 xxxx is the reserved test range (cleaned up after each run)
-  return `700${String(1000 + Math.floor(Math.random() * 8900)).padStart(4, "0")}`;
+  // 604-555-01xx is the reserved fictional test range (cleaned up after each run); 10–87 avoid the fixtures.
+  return `60455501${String(10 + Math.floor(Math.random() * 78)).padStart(2, "0")}`;
 }
 
 async function addCleaner(page: Page, name: string, phone: string, pin: string, sites: string[] = []) {
@@ -22,10 +22,10 @@ test("admin adds a cleaner who can then log in; deactivate/reactivate; PIN reset
   const name = `e2e-New Cleaner ${Date.now()}`;
   const phone = randomTestPhone();
   await loginAdmin(page);
-  const form = await addCleaner(page, name, `${phone.slice(0, 3)} ${phone.slice(3)}`, "482913", ["e2e-Site Alpha"]);
+  const form = await addCleaner(page, name, `${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6)}`, "482913", ["e2e-Site Alpha"]);
   await expect(form.getByRole("status")).toContainText(`Added ${name}`);
   const row = page.locator(`[data-testid="cleaner-row"][data-cleaner-name="${name}"]`);
-  await expect(row).toContainText(`+679 ${phone.slice(0, 3)} ${phone.slice(3)}`);
+  await expect(row).toContainText(`(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`);
   await expect(row).toContainText("Sites: e2e-Site Alpha");
   await logout(page);
 
@@ -43,7 +43,7 @@ test("admin adds a cleaner who can then log in; deactivate/reactivate; PIN reset
   await logout(page);
   await loginCleaner(page, phone, "482913");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Phone number or PIN is incorrect");
-  await adminClient().from("login_attempts").delete().eq("phone", `+679${phone}`);
+  await adminClient().from("login_attempts").delete().eq("phone", `+1${phone}`);
 
   // Reactivate + reset PIN → old PIN fails, new PIN works
   await loginAdmin(page);
@@ -66,7 +66,7 @@ test("admin adds a cleaner who can then log in; deactivate/reactivate; PIN reset
 
 test("duplicate phone shows a friendly error; PIN rules are enforced", async ({ page }) => {
   await loginAdmin(page);
-  let form = await addCleaner(page, "e2e-Duplicate", "+679 700 0001", "123456");
+  let form = await addCleaner(page, "e2e-Duplicate", "+1 604 555 0101", "123456");
   await expect(form.getByRole("alert")).toHaveText("A cleaner with this phone number already exists");
 
   // The browser blocks a short PIN (pattern attribute)…
@@ -92,7 +92,7 @@ test("duplicate phone shows a friendly error; PIN rules are enforced", async ({ 
   await expect(form.getByRole("alert")).toHaveText("The two PINs don’t match");
 
   form = await addCleaner(page, "e2e-Bad phone", "12345", "123456");
-  await expect(form.getByRole("alert")).toContainText("7 digits");
+  await expect(form.getByRole("alert")).toContainText("10-digit Canadian");
 });
 
 test("admin changes a cleaner's site assignments", async ({ page }) => {

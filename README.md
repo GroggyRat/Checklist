@@ -2,9 +2,9 @@
 
 A mobile-first web app (installable PWA) for end-of-day (EOD) cleaning checklists.
 
-- **Cleaners** log in with **phone number + 6-digit PIN**. They see today's assigned sites (Fiji time), tick
+- **Cleaners** log in with **phone number + 6-digit PIN**. They see today's assigned sites (Vancouver time), tick
   each checklist item or note why it wasn't done, report issues, **sign on screen** and submit.
-  **Once submitted, a checklist is final**; an unfinished draft locks at midnight Fiji time.
+  **Once submitted, a checklist is final**; an unfinished draft locks at midnight Vancouver time.
 - **Admins** log in with **email + password**. They manage sites, each site's checklist, and cleaners
   (phone, PIN, site assignments, deactivate), and review submissions with filters, a **PDF per submission**
   and a **CSV export**.
@@ -28,8 +28,8 @@ src/app/admin/…            Admin screens: submissions, sites, checklist builde
 src/app/api/…              PDF (/api/submissions/[id]/pdf) and CSV (/api/exports/submissions.csv)
 src/proxy.ts               Session refresh + role routing (Next 16's name for middleware)
 src/lib/supabase/          browser / server / admin (service role, server-only) clients
-src/lib/phone.ts           Fiji phone normalisation (+679 + 7 digits)
-src/lib/fiji.ts            Fiji-time date helpers (never the machine clock)
+src/lib/phone.ts           Canadian phone normalisation (+1 + 10 digits)
+src/lib/time.ts            Vancouver-time date helpers (never the machine clock)
 supabase/migrations/       Schema, RLS + workflow functions, storage bucket/policies
 scripts/seed.ts            Creates the first admin (+ e2e fixtures with --e2e)
 tests/                     Playwright: *.unit.spec.ts and e2e/*.spec.ts
@@ -131,9 +131,9 @@ npm run test:e2e
 
 - `npm run test:e2e` starts `next start` on port 3100 (so run `npm run build` first), seeds `e2e-` fixtures
   (2 sites × 5 items, 3 cleaners, an `e2e-admin@hallmark.test` admin) and deletes them all afterwards.
-  Test cleaners use phones in the reserved **+679 700 xxxx** range — don't give real cleaners those numbers
+  Test cleaners use phones in the fictional **(604) 555-01xx** range — don't give real cleaners those numbers
   in the dev project.
-- `npm run test:unit` runs only the fast unit tests (phone normalisation, CSV quoting, Fiji dates).
+- `npm run test:unit` runs only the fast unit tests (phone normalisation, CSV quoting, Vancouver dates).
 - If Playwright says its browser is missing: `npx playwright install chromium`
   (or set `PW_CHROMIUM_PATH` to an existing Chromium binary).
 - `KEEP_E2E_DATA=1 npm run test:e2e` keeps the fixtures for poking around afterwards;
@@ -180,18 +180,19 @@ Or drop real icons into `public/icons/` (`icon-192.png`, `icon-512.png`, `icon-m
 
 ## How it works (short)
 
-- **Phone + PIN login:** each cleaner is a Supabase Auth user with email `<679XXXXXXX>@CLEANER_EMAIL_DOMAIN` and
+- **Phone + PIN login:** each cleaner is a Supabase Auth user with email `<1XXXXXXXXXX>@CLEANER_EMAIL_DOMAIN` and
   password = PIN, created server-side (no email is sent). Login is a server action: normalise phone → check
   `login_attempts` lockout → sign in → refuse inactive cleaners. Errors are always "Phone number or PIN is incorrect".
 - **Snapshot on start:** opening a site's checklist calls `start_submission()`, which creates today's draft and copies
   the site's active items. Later checklist edits don't change existing submissions.
-- **Fiji day:** `fiji_today()` in SQL; `Pacific/Fiji` in code. One submission per cleaner/site/day (unique constraint).
+- **Business day:** `app_today()` in SQL; `America/Vancouver` in code (`src/lib/time.ts`). The UTC offset comes
+  from the tz database (BC moved to permanent UTC-7 in Nov 2026). One submission per cleaner/site/day (unique constraint).
 - **Submit (final):** the signature PNG is uploaded to the private `signatures` bucket at `{submission_id}/0.png`,
   then `submit_submission()` re-checks every rule in the database (all items ticked or noted, signature present,
   today, assigned). There is no way back to draft, so a submitted checklist can't be changed by anyone.
 - **Security in the database:** RLS on every table; cleaners can only update `general_notes` and item `done`/`note`
   on their own **draft for today** at an assigned site. Status, revision and dates only change through the
-  functions above. Once submitted (or after midnight Fiji time for a draft) the RLS policies stop matching,
+  functions above. Once submitted (or after midnight Vancouver time for a draft) the RLS policies stop matching,
   so the row is read-only.
 
 ## Known limitations (v1)

@@ -1,7 +1,7 @@
 /**
  * Shared e2e fixture data + seed/cleanup helpers. Used by `npm run seed -- --e2e`
  * and by Playwright's globalSetup/globalTeardown. Everything created here is
- * prefixed "e2e-" (names/emails) or uses phones in the +679 700xxxx test range.
+ * prefixed "e2e-" (names/emails) or uses phones in the fictional +1 604 555 01xx test range.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../../src/types/database";
@@ -10,7 +10,7 @@ import { cleanerEmail } from "../../src/lib/phone";
 export type Admin = SupabaseClient<Database>;
 
 export const E2E_PREFIX = "e2e-";
-export const TEST_PHONE_PREFIX = "+679700"; // +679 700 xxxx is reserved for tests
+export const TEST_PHONE_PREFIX = "+160455501"; // 555-0100..0199 are reserved fictional numbers
 
 export const E2E = {
   admin: { email: "e2e-admin@hallmark.test", password: "e2e-Admin-Pass-2026!", name: "e2e-Admin" },
@@ -26,11 +26,11 @@ export const E2E = {
     { label: "Lock up and set alarm", description: null },
   ],
   cleaners: [
-    { key: "one", name: "e2e-Cleaner One", phone: "+6797000001", pin: "111111", sites: ["alpha", "bravo"] },
-    { key: "two", name: "e2e-Cleaner Two", phone: "+6797000002", pin: "222222", sites: ["alpha"] },
-    { key: "three", name: "e2e-Cleaner Three", phone: "+6797000003", pin: "333333", sites: ["bravo"] },
+    { key: "one", name: "e2e-Cleaner One", phone: "+16045550101", pin: "111111", sites: ["alpha", "bravo"] },
+    { key: "two", name: "e2e-Cleaner Two", phone: "+16045550102", pin: "222222", sites: ["alpha"] },
+    { key: "three", name: "e2e-Cleaner Three", phone: "+16045550103", pin: "333333", sites: ["bravo"] },
   ],
-  lockoutPhone: "+6797000099",
+  lockoutPhone: "+16045550199",
 } as const;
 
 export function env(name: string): string {

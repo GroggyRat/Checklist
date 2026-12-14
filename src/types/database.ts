@@ -323,6 +323,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      app_today: { Args: Record<PropertyKey, never>; Returns: string }
       can_upload_signature: { Args: { object_name: string }; Returns: boolean }
       fiji_today: { Args: Record<PropertyKey, never>; Returns: string }
       is_active_cleaner: { Args: Record<PropertyKey, never>; Returns: boolean }

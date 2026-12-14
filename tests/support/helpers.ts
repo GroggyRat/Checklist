@@ -13,10 +13,10 @@ export type SiteKey = (typeof E2E.sites)[number]["key"];
 export const cleaner = (key: CleanerKey) => E2E.cleaners.find((c) => c.key === key)!;
 export const site = (key: SiteKey) => E2E.sites.find((s) => s.key === key)!;
 
-/** Local Fiji date YYYY-MM-DD (matches fiji_today()). */
-export function fijiToday(offsetDays = 0): string {
+/** Vancouver date YYYY-MM-DD (matches app_today()). */
+export function appToday(offsetDays = 0): string {
   const d = new Date(Date.now() + offsetDays * 86400000);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Fiji", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
 export async function siteId(key: SiteKey): Promise<string> {

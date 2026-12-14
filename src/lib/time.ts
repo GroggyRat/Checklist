@@ -1,9 +1,11 @@
-export const FIJI_TZ = "Pacific/Fiji";
+/** The business runs on Pacific time (Vancouver, BC). All "today" logic uses this zone, never the machine's. */
+export const APP_TZ = "America/Vancouver";
+export const TZ_LABEL = "Pacific time";
 
-/** Today's date in Fiji as YYYY-MM-DD. Never use the machine's local date. */
-export function fijiToday(now: Date = new Date()): string {
+/** Today's date in Vancouver as YYYY-MM-DD. Never use the machine's local date. */
+export function appToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: FIJI_TZ,
+    timeZone: APP_TZ,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -16,10 +18,10 @@ export function addDays(isoDate: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** "Wednesday 2 December 2026" for a YYYY-MM-DD date. */
+/** "Wednesday, December 2, 2026" for a YYYY-MM-DD date. */
 export function formatWorkDate(isoDate: string): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
-  return new Intl.DateTimeFormat("en-FJ", {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
@@ -28,21 +30,21 @@ export function formatWorkDate(isoDate: string): string {
   }).format(d);
 }
 
-/** "6:42 PM" in Fiji time. */
-export function formatFijiTime(ts: string | null | undefined): string {
+/** "6:42 PM" in Vancouver time. */
+export function formatLocalTime(ts: string | null | undefined): string {
   if (!ts) return "";
   return new Intl.DateTimeFormat("en-US", {
-    timeZone: FIJI_TZ,
+    timeZone: APP_TZ,
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(ts));
 }
 
-/** "2 Dec 2026, 6:42 PM" in Fiji time. */
-export function formatFijiDateTime(ts: string | null | undefined): string {
+/** "Dec 2, 2026, 6:42 PM" in Vancouver time. */
+export function formatLocalDateTime(ts: string | null | undefined): string {
   if (!ts) return "";
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: FIJI_TZ,
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: APP_TZ,
     day: "numeric",
     month: "short",
     year: "numeric",

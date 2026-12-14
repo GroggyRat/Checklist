@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fijiToday, formatWorkDate } from "@/lib/fiji";
+import { appToday, formatWorkDate } from "@/lib/time";
 import { cleanerStatus } from "@/lib/status";
 import { Badge, EmptyState, PageTitle } from "@/components/ui";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Today" };
 export default async function TodayPage() {
   const profile = await requireCleaner();
   const supabase = await createClient();
-  const today = fijiToday();
+  const today = appToday();
 
   const [{ data: assignments, error }, { data: subs }] = await Promise.all([
     supabase

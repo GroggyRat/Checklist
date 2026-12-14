@@ -8,7 +8,7 @@ import {
   anonClient,
   cleaner,
   cleanerClient,
-  fijiToday,
+  appToday,
   loginCleanerKey,
   profileIdByPhone,
   resetSubmissions,
@@ -25,7 +25,7 @@ test.beforeAll(async () => {
   await resetSubmissions();
   twoSubId = await submitViaApi("two", "alpha", { generalNotes: "Cleaner two private notes" });
 
-  // Seed a submission dated yesterday (Fiji) for Cleaner Three, as if made before midnight.
+  // Seed a submission dated yesterday (Vancouver) for Cleaner Three, as if made before midnight.
   const admin = adminClient();
   const cid = await profileIdByPhone(cleaner("three").phone);
   const sid = await siteId("bravo");
@@ -34,7 +34,7 @@ test.beforeAll(async () => {
     .insert({
       cleaner_id: cid,
       site_id: sid,
-      work_date: fijiToday(-1),
+      work_date: appToday(-1),
       status: "draft",
       general_notes: "Yesterday's notes",
     })
@@ -112,9 +112,9 @@ test("a cleaner can't forge protected columns, insert rows or skip validation", 
   // Status / revision / dates can only change through the workflow functions.
   const forged = await one.from("submissions").update({ status: "submitted", revision: 7 }).eq("id", subId!).select("id");
   expect(forged.error).not.toBeNull();
-  const moved = await one.from("submissions").update({ work_date: fijiToday(-3) }).eq("id", subId!).select("id");
+  const moved = await one.from("submissions").update({ work_date: appToday(-3) }).eq("id", subId!).select("id");
   expect(moved.error).not.toBeNull();
-  const ins = await one.from("submissions").insert({ cleaner_id: (await one.auth.getUser()).data.user!.id, site_id: sid, work_date: fijiToday() });
+  const ins = await one.from("submissions").insert({ cleaner_id: (await one.auth.getUser()).data.user!.id, site_id: sid, work_date: appToday() });
   expect(ins.error).not.toBeNull();
   const itemIns = await one.from("submission_items").insert({ submission_id: subId!, label_snapshot: "fake" });
   expect(itemIns.error).not.toBeNull();

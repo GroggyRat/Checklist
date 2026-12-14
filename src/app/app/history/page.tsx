@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fijiToday, formatWorkDate } from "@/lib/fiji";
+import { appToday, formatWorkDate } from "@/lib/time";
 import { cleanerStatus } from "@/lib/status";
 import { Badge, EmptyState, PageTitle } from "@/components/ui";
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "History" };
 export default async function HistoryPage() {
   const profile = await requireCleaner();
   const supabase = await createClient();
-  const today = fijiToday();
+  const today = appToday();
   const { data: subs, error } = await supabase
     .from("submissions")
     .select("id, site_id, status, work_date, submitted_at, first_submitted_at, revision, site:sites(name)")

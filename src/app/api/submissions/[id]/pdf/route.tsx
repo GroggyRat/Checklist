@@ -3,8 +3,8 @@ import { adminOrResponse } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { EodDocument } from "@/lib/pdf/EodDocument";
 import { adminStatus } from "@/lib/submissions";
-import { formatFijiDateTime } from "@/lib/fiji";
-import { formatFijiPhone } from "@/lib/phone";
+import { formatLocalDateTime } from "@/lib/time";
+import { formatPhone } from "@/lib/phone";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,14 +41,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
         siteName: sub.site?.name ?? "Site",
         siteAddress: sub.site?.address ?? null,
         cleanerName: sub.cleaner?.full_name ?? "",
-        cleanerPhone: formatFijiPhone(sub.cleaner?.phone),
+        cleanerPhone: formatPhone(sub.cleaner?.phone),
         workDate: sub.work_date,
         status: adminStatus(sub).label,
-        submitted: formatFijiDateTime(sub.submitted_at) || "Not submitted",
+        submitted: formatLocalDateTime(sub.submitted_at) || "Not submitted",
         items: (items ?? []).map((i) => ({ label: i.label_snapshot, done: i.done, note: i.note })),
         generalNotes: sub.general_notes,
         signature,
-        generatedAt: formatFijiDateTime(new Date().toISOString()),
+        generatedAt: formatLocalDateTime(new Date().toISOString()),
       }}
     />,
   );

@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, ok, str, type FormState } from "@/lib/forms";
-import { cleanerEmail, isValidPin, normalizeFijiPhone } from "@/lib/phone";
+import { cleanerEmail, isValidPin, normalizePhone } from "@/lib/phone";
 import { cleanerEmailDomain } from "@/lib/env";
 
 const BAN_FOREVER = "876000h";
@@ -27,7 +27,7 @@ export async function createCleaner(_prev: FormState, fd: FormData): Promise<For
   await requireAdmin();
   const fullName = str(fd, "full_name", 120);
   if (!fullName) return fail("Enter the cleaner’s name");
-  const phone = normalizeFijiPhone(str(fd, "phone", 40));
+  const phone = normalizePhone(str(fd, "phone", 40));
   if (!phone.ok) return fail(phone.error);
   const pins = readPins(fd);
   if ("error" in pins) return fail(pins.error);
@@ -72,7 +72,7 @@ export async function updateCleaner(_prev: FormState, fd: FormData): Promise<For
   const id = str(fd, "id", 64);
   const fullName = str(fd, "full_name", 120);
   if (!fullName) return fail("Enter the cleaner’s name");
-  const phone = normalizeFijiPhone(str(fd, "phone", 40));
+  const phone = normalizePhone(str(fd, "phone", 40));
   if (!phone.ok) return fail(phone.error);
 
   const supabase = await createClient();

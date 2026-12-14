@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/ActionForm";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Badge, Card, EmptyState, Field, Input, PageTitle } from "@/components/ui";
-import { formatFijiPhone } from "@/lib/phone";
+import { formatPhone } from "@/lib/phone";
 import { createCleaner, resetPin, setAssignments, setCleanerActive, updateCleaner } from "./actions";
 
 export const metadata: Metadata = { title: "Cleaners" };
@@ -95,7 +95,7 @@ export default async function CleanersPage() {
           <Field id="new-name" label="Full name">
             <Input id="new-name" name="full_name" required maxLength={120} autoComplete="off" />
           </Field>
-          <Field id="new-phone" label="Phone number" hint="Fiji mobile, e.g. 712 3456">
+          <Field id="new-phone" label="Phone number" hint="Canadian number, e.g. 604 555 1234">
             <Input id="new-phone" name="phone" type="tel" inputMode="tel" required autoComplete="off" />
           </Field>
           <PinFields idPrefix="new" />
@@ -121,7 +121,7 @@ export default async function CleanersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-semibold text-navy">{c.full_name}</h3>
                     {c.active ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Inactive</Badge>}
-                    <span className="text-gray-700">{formatFijiPhone(c.phone)}</span>
+                    <span className="text-gray-700">{formatPhone(c.phone)}</span>
                   </div>
                   <p className="mt-1 text-sm text-gray-600">
                     Sites: {names.length ? names.join(", ") : <span className="italic">none</span>}
@@ -139,7 +139,7 @@ export default async function CleanersPage() {
                             <Input id={`name-${c.id}`} name="full_name" defaultValue={c.full_name} required />
                           </Field>
                           <Field id={`phone-${c.id}`} label="Phone number">
-                            <Input id={`phone-${c.id}`} name="phone" type="tel" defaultValue={formatFijiPhone(c.phone)} required />
+                            <Input id={`phone-${c.id}`} name="phone" type="tel" defaultValue={formatPhone(c.phone)} required />
                           </Field>
                           <div>
                             <SubmitButton variant="secondary">Save details</SubmitButton>

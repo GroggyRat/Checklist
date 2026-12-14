@@ -3,7 +3,7 @@ import { adminOrResponse } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters, querySubmissions } from "@/lib/submissions";
 import { BOM, SUBMISSIONS_CSV_HEADER, csvRow } from "@/lib/csv";
-import { formatFijiDateTime } from "@/lib/fiji";
+import { formatLocalDateTime } from "@/lib/time";
 
 export async function GET(req: NextRequest) {
   const auth = await adminOrResponse();
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
       s.cleaner?.full_name ?? "",
       s.cleaner?.phone ?? "",
       s.status,
-      formatFijiDateTime(s.submitted_at),
+      formatLocalDateTime(s.submitted_at),
       s.revision,
     ];
     const items = [...s.submission_items].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCleaner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { fijiToday, formatFijiTime, formatWorkDate } from "@/lib/fiji";
+import { appToday, formatLocalTime, formatWorkDate } from "@/lib/time";
 import { Alert, PageTitle } from "@/components/ui";
 import { ChecklistForm } from "./ChecklistForm";
 import { SubmissionItemsView } from "@/components/SubmissionView";
@@ -25,7 +25,7 @@ export default async function SitePage({
 
   const profile = await requireCleaner();
   const supabase = await createClient();
-  const today = fijiToday();
+  const today = appToday();
 
   const { data: assignment } = await supabase
     .from("site_assignments")
@@ -77,7 +77,7 @@ export default async function SitePage({
           >
             <p className="text-4xl" aria-hidden="true">✓</p>
             <p className="text-xl font-bold text-green-900">
-              {submitted ? "Checklist submitted" : "Submitted"} at {formatFijiTime(sub.submitted_at)}
+              {submitted ? "Checklist submitted" : "Submitted"} at {formatLocalTime(sub.submitted_at)}
             </p>
             <p className="text-green-900/80">Thanks, {profile.full_name.split(" ")[0]}! This checklist is now final.</p>
           </div>

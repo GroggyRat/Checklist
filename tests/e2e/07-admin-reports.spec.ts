@@ -125,7 +125,7 @@ test("CSV export: BOM, header, filters and a note with commas survive intact", a
   const noted = data.find((r) => r[9] === COMMA_NOTE);
   expect(noted, "comma/quote/newline note round-trips").toBeTruthy();
   expect(noted![1]).toBe("e2e-Site Alpha");
-  expect(noted![3]).toBe("+6797000001");
+  expect(noted![3]).toBe("+16045550101");
   expect(noted![8]).toBe("no");
   expect(noted![10]).toBe("Front window cracked, reported to manager");
 

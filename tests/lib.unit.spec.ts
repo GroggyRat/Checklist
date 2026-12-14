@@ -1,36 +1,43 @@
 import { expect, test } from "@playwright/test";
-import { cleanerEmail, normalizeFijiPhone } from "../src/lib/phone";
+import { cleanerEmail, formatPhone, normalizePhone } from "../src/lib/phone";
 import { csvField, csvRow } from "../src/lib/csv";
-import { addDays, fijiToday } from "../src/lib/fiji";
+import { addDays, appToday } from "../src/lib/time";
 
-test.describe("normalizeFijiPhone", () => {
+test.describe("normalizePhone (Canada)", () => {
   const good: Array<[string, string]> = [
-    ["7123456", "+6797123456"],
-    ["712 3456", "+6797123456"],
-    ["712-3456", "+6797123456"],
-    ["679 712 3456", "+6797123456"],
-    ["6797123456", "+6797123456"],
-    ["+6797123456", "+6797123456"],
-    ["+679 712-3456", "+6797123456"],
-    ["  +679 712 3456  ", "+6797123456"],
+    ["6045551234", "+16045551234"],
+    ["604 555 1234", "+16045551234"],
+    ["604-555-1234", "+16045551234"],
+    ["(604) 555-1234", "+16045551234"],
+    ["604.555.1234", "+16045551234"],
+    ["1 604 555 1234", "+16045551234"],
+    ["16045551234", "+16045551234"],
+    ["+16045551234", "+16045551234"],
+    ["+1 (604) 555-1234", "+16045551234"],
+    ["  +1 604 555 1234  ", "+16045551234"],
   ];
   for (const [input, expected] of good) {
     test(`accepts "${input}"`, () => {
-      expect(normalizeFijiPhone(input)).toEqual({ ok: true, e164: expected });
+      expect(normalizePhone(input)).toEqual({ ok: true, e164: expected });
     });
   }
 
-  const bad = ["", "   ", "123456", "71234567", "+7123456", "+61 412 345 678", "679712345", "abc1234", "712345a", "+6797123456789"];
+  const bad = ["", "   ", "5551234", "604555123", "+6045551234", "+61 412 345 678", "+679 712 3456", "104 555 1234", "604 155 1234", "2 604 555 1234", "604555123a", "+1604555123456"];
   for (const input of bad) {
     test(`rejects "${input}"`, () => {
-      const r = normalizeFijiPhone(input);
+      const r = normalizePhone(input);
       expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.error).toMatch(/7 digits/);
+      if (!r.ok) expect(r.error).toMatch(/10-digit Canadian/);
     });
   }
 
   test("synthetic cleaner email", () => {
-    expect(cleanerEmail("+6797123456", "cleaners.kaitechfj.com")).toBe("6797123456@cleaners.kaitechfj.com");
+    expect(cleanerEmail("+16045551234", "cleaners.kaitechfj.com")).toBe("16045551234@cleaners.kaitechfj.com");
+  });
+
+  test("formats for display", () => {
+    expect(formatPhone("+16045551234")).toBe("(604) 555-1234");
+    expect(formatPhone("+6799991115")).toBe("+6799991115");
   });
 });
 
@@ -45,15 +52,20 @@ test.describe("csv", () => {
   test("neutralises formulas but keeps phone numbers", () => {
     expect(csvField("=SUM(A1)")).toBe("'=SUM(A1)");
     expect(csvField("@cmd")).toBe("'@cmd");
-    expect(csvField("+6797123456")).toBe("+6797123456");
+    expect(csvField("+16045551234")).toBe("+16045551234");
   });
 });
 
-test.describe("fiji dates", () => {
-  test("fijiToday uses Pacific/Fiji, not the machine clock", () => {
-    // 2026-06-30 13:00 UTC is 2026-07-01 01:00 in Fiji (UTC+12).
-    expect(fijiToday(new Date("2026-06-30T13:00:00Z"))).toBe("2026-07-01");
-    expect(fijiToday(new Date("2026-06-30T11:59:00Z"))).toBe("2026-06-30");
+test.describe("Vancouver dates", () => {
+  test("appToday uses America/Vancouver, not the machine clock", () => {
+    // The offset comes from the tz database (BC went to permanent UTC-7 in Nov 2026), so only test
+    // dates whose offset every tz version agrees on.
+    // July 2026 (UTC-7): midnight is 07:00 UTC.
+    expect(appToday(new Date("2026-07-01T06:59:00Z"))).toBe("2026-06-30");
+    expect(appToday(new Date("2026-07-01T07:00:00Z"))).toBe("2026-07-01");
+    // January 2026 (UTC-8): midnight is 08:00 UTC.
+    expect(appToday(new Date("2026-01-15T07:59:00Z"))).toBe("2026-01-14");
+    expect(appToday(new Date("2026-01-15T08:00:00Z"))).toBe("2026-01-15");
   });
   test("addDays", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");

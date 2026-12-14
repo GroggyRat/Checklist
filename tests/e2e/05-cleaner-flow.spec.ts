@@ -26,15 +26,15 @@ test("Today shows assigned sites with the right status", async ({ page }) => {
   await submitViaApi("one", "bravo");
   await loginCleanerKey(page, "one");
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
-  // Fiji date in the subtitle
-  const fijiLong = new Intl.DateTimeFormat("en-FJ", {
-    timeZone: "Pacific/Fiji",
+  // Vancouver date in the subtitle
+  const localLong = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Vancouver",
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
   }).format(new Date());
-  await expect(page.getByText(fijiLong)).toBeVisible();
+  await expect(page.getByText(localLong)).toBeVisible();
   const cards = page.getByTestId("site-card");
   await expect(cards).toHaveCount(2);
   await expect(cards.filter({ hasText: "e2e-Site Alpha" })).toContainText("Not started");

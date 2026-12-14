@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui";
-import { formatFijiDateTime } from "@/lib/fiji";
+import { formatLocalDateTime } from "@/lib/time";
 
 export type ViewItem = {
   id: string;
@@ -64,7 +64,7 @@ export function SubmissionTimes({ submittedAt }: { submittedAt: string | null })
     <dl className="text-sm">
       <dt className="text-gray-500">Submitted</dt>
       <dd className="font-medium" data-testid="submitted-at">
-        {formatFijiDateTime(submittedAt) || "Not submitted"}
+        {formatLocalDateTime(submittedAt) || "Not submitted"}
       </dd>
     </dl>
   );

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { adminStatus } from "@/lib/submissions";
-import { formatWorkDate } from "@/lib/fiji";
-import { formatFijiPhone } from "@/lib/phone";
+import { formatWorkDate } from "@/lib/time";
+import { formatPhone } from "@/lib/phone";
 import { Badge, Card, PageTitle, buttonClass } from "@/components/ui";
 import { SubmissionItemsView, SubmissionTimes } from "@/components/SubmissionView";
 
@@ -68,7 +68,7 @@ export default async function SubmissionDetail({ params }: { params: Promise<{ i
               </div>
               <div>
                 <dt className="text-gray-500">Phone</dt>
-                <dd className="font-medium">{formatFijiPhone(sub.cleaner?.phone)}</dd>
+                <dd className="font-medium">{formatPhone(sub.cleaner?.phone)}</dd>
               </div>
             </dl>
             <SubmissionTimes submittedAt={sub.submitted_at} />

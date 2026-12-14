@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { cleanerEmail, isValidPin, normalizeFijiPhone } from "@/lib/phone";
+import { cleanerEmail, isValidPin, normalizePhone } from "@/lib/phone";
 import { cleanerEmailDomain } from "@/lib/env";
 
 export type LoginState = { error?: string };
@@ -16,7 +16,7 @@ export async function cleanerLogin(_prev: LoginState, formData: FormData): Promi
   const phoneRaw = String(formData.get("phone") ?? "");
   const pin = String(formData.get("pin") ?? "");
 
-  const phone = normalizeFijiPhone(phoneRaw);
+  const phone = normalizePhone(phoneRaw);
   if (!phone.ok) return { error: phone.error };
 
   const admin = createAdminClient();

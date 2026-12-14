@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { addDays, fijiToday, isIsoDate } from "@/lib/fiji";
+import { addDays, appToday, isIsoDate } from "@/lib/time";
 
 export type Filters = {
   from: string;
@@ -22,9 +22,9 @@ function get(p: Params, key: string): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
 }
 
-/** Parses filters from the URL. Date range defaults to today (Fiji). */
+/** Parses filters from the URL. Date range defaults to today (Vancouver time). */
 export function parseFilters(p: Params): Filters {
-  const today = fijiToday();
+  const today = appToday();
   let from = isIsoDate(get(p, "from")) ? get(p, "from") : today;
   let to = isIsoDate(get(p, "to")) ? get(p, "to") : from > today ? from : today;
   if (to < from) [from, to] = [to, from];

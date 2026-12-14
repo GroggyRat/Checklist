@@ -44,14 +44,14 @@ function CleanerForm() {
   const [state, action] = useActionState<LoginState, FormData>(cleanerLogin, {});
   return (
     <form action={action} className="space-y-4" noValidate>
-      <Field id="phone" label="Phone number" hint="e.g. 712 3456">
+      <Field id="phone" label="Phone number" hint="e.g. 604 555 1234">
         <Input
           id="phone"
           name="phone"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="712 3456"
+          placeholder="604 555 1234"
           required
         />
       </Field>
