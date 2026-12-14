@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
+import { LogoMark } from "@/components/Logo";
 
 /**
  * "Add to Home Screen" card.
@@ -119,7 +119,9 @@ export function InstallPrompt({ className }: { className?: string }) {
       className={`rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-gray-800 ${className ?? ""}`}
     >
       <div className="flex items-start gap-3">
-        <Image src="/icons/icon-192.png" alt="" width={44} height={44} className="shrink-0 rounded-lg" />
+        <span className="shrink-0">
+          <LogoMark size={44} />
+        </span>
         <div className="min-w-0 flex-1">
           <h2 className="font-semibold text-navy">Add Hallmark EOD to your Home Screen</h2>
           {mode === "button" ? (
