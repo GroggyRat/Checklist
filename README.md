@@ -186,7 +186,7 @@ Or drop real icons into `public/icons/` (`icon-192.png`, `icon-512.png`, `icon-m
 - **Snapshot on start:** opening a site's checklist calls `start_submission()`, which creates today's draft and copies
   the site's active items. Later checklist edits don't change existing submissions.
 - **Business day:** `app_today()` in SQL; `America/Vancouver` in code (`src/lib/time.ts`). The UTC offset comes
-  from the tz database (BC moved to permanent UTC-7 in Nov 2026). One submission per cleaner/site/day (unique constraint).
+  from the tz database (B.C. has been on UTC-7 year-round since March 2026). One submission per cleaner/site/day (unique constraint).
 - **Submit (final):** the signature PNG is uploaded to the private `signatures` bucket at `{submission_id}/0.png`,
   then `submit_submission()` re-checks every rule in the database (all items ticked or noted, signature present,
   today, assigned). There is no way back to draft, so a submitted checklist can't be changed by anyone.

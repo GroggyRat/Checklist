@@ -144,7 +144,7 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
   *Done when:* full e2e green, incl. a test that the DB refuses any change to a submitted checklist.
 
 - [x] **D06 Move to Canada: Vancouver time + Canadian phones** (Kartik's request, 2026-12-14)
-  Migration `20261214000001_canada_pacific.sql` (`app_today()`, phone check), `src/lib/time.ts`, `normalizePhone()`.
+  Migration `20261214000002_canada_pacific.sql` (`app_today()`, phone check), `src/lib/time.ts`, `normalizePhone()`.
   *Done when:* full e2e green on the live site with +1 test phones; unit tests cover Canadian formats and Vancouver dates.
 
 - [x] **D03 Create the first real admin** (needs Kartik's admin email)

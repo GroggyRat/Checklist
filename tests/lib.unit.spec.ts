@@ -58,7 +58,7 @@ test.describe("csv", () => {
 
 test.describe("Vancouver dates", () => {
   test("appToday uses America/Vancouver, not the machine clock", () => {
-    // The offset comes from the tz database (BC went to permanent UTC-7 in Nov 2026), so only test
+    // The offset comes from the tz database (B.C. has been on UTC-7 year-round since March 2026), so only test
     // dates whose offset every tz version agrees on.
     // July 2026 (UTC-7): midnight is 07:00 UTC.
     expect(appToday(new Date("2026-07-01T06:59:00Z"))).toBe("2026-06-30");

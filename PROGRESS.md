@@ -131,12 +131,15 @@ app now runs on project **Checklist** (`ztgiajytrtaalpdwesae`, Sydney, free plan
 
 ## D06 Canada: Vancouver time + Canadian phones — 2026-12-14
 Kartik's request ("change system to Canada"; chose Pacific / Vancouver). SPEC.md updated to match.
-- Migration `20261214000001_canada_pacific.sql`: new `app_today()` (America/Vancouver); `fiji_today()` kept as an alias
-  so existing RLS policies/functions switch with it; lock message reworded; phone check now `+1` + 10 digits
-  (legacy `+679` rows still allowed so they can be edited/deactivated). Applied to hosted + recorded; types regenerated.
+Two sessions did this in parallel: another pushed `c8a4194` (Vancouver time only, migration
+`20261214000001_vancouver_time.sql`, not applied to the DB); this one also switched phones. Merged as follows:
+- `20261214000001_vancouver_time.sql` kept unchanged (already pushed). This session's migration renumbered to
+  `20261214000002_canada_pacific.sql`: new `app_today()` (America/Vancouver); `fiji_today()` becomes an alias so
+  existing RLS policies/functions follow it; lock message "(the day it was for is over)"; phone check `+1` + 10 digits
+  (legacy `+679` rows still allowed so they can be edited/deactivated). Both applied to hosted in order and recorded.
 - Code: `src/lib/fiji.ts` → `src/lib/time.ts` (`appToday`, `formatLocalTime`, `formatLocalDateTime`, en-CA dates);
   `normalizePhone`/`formatPhone` for Canadian numbers, shown as `(604) 555-1234`. PDF says "Pacific time".
-- Found: the tz database (2026e) and Postgres both have BC on permanent UTC-7 from Nov 2026; the app follows the tz
-  data, and the unit test uses dates every tz version agrees on.
+- B.C. has been on UTC-7 year-round since 8 March 2026 (no fall-back). Node's ICU (tz 2026e) and Supabase's Postgres
+  agree; the unit test uses dates every tz version agrees on.
 - Tests: fixtures use fictional 604-555-01xx numbers. Full suite 73/73.
 - Admins added: kartik@kaitechfj.com, sahil@hallmarkjanitorial.com. Kartik's old test cleaner (+679 999 1115) left as is.
