@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LoginForms } from "./LoginForms";
 import { LogoMark } from "@/components/Logo";
 import { BRAND } from "@/lib/brand";
+import { InstallPrompt } from "@/components/InstallPrompt";
 
 export const metadata: Metadata = { title: "Log in" };
 
@@ -19,6 +20,7 @@ export default function LoginPage() {
         <div className="rounded-xl bg-white p-5 shadow-lg">
           <LoginForms />
         </div>
+        <InstallPrompt className="mt-5" />
       </div>
     </main>
   );

@@ -143,3 +143,13 @@ Two sessions did this in parallel: another pushed `c8a4194` (Vancouver time only
   agree; the unit test uses dates every tz version agrees on.
 - Tests: fixtures use fictional 604-555-01xx numbers. Full suite 73/73.
 - Admins added: kartik@kaitechfj.com, sahil@hallmarkjanitorial.com. Kartik's old test cleaner (+679 999 1115) left as is.
+
+## D07 "Add to Home Screen" card — 2026-12-14
+- `src/components/InstallPrompt.tsx` (client, `useSyncExternalStore`): captures `beforeinstallprompt` at module load and
+  shows an "Add to Home Screen" button that calls the browser's prompt; iPhone/iPad get Share → "Add to Home Screen"
+  steps (iOS has no install API); non-Chrome Android gets the browser-menu hint. Hidden in standalone mode, after
+  `appinstalled`, or for 14 days after "Not now" (localStorage, wrapped in try/catch).
+- Shown on `/login` (under the form) and at the top of every cleaner screen. Not on admin screens.
+- No service worker needed (Next 16 PWA guide: install prompts don't need offline support).
+- Tests: `08-install-prompt.spec.ts` (iPhone steps + dismissal persists, Today fits 375px, hidden when standalone,
+  Chrome button triggers the prompt). Full suite 77/77 locally.

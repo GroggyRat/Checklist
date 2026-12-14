@@ -147,5 +147,10 @@ New work you discover goes under "Discovered" at the bottom — don't silently e
   Migration `20261214000002_canada_pacific.sql` (`app_today()`, phone check), `src/lib/time.ts`, `normalizePhone()`.
   *Done when:* full e2e green on the live site with +1 test phones; unit tests cover Canadian formats and Vancouver dates.
 
+- [x] **D07 "Add to Home Screen" card** (Kartik's request, 2026-12-14)
+  `src/components/InstallPrompt.tsx` on the login page and cleaner screens: Chrome install button, iOS Share steps,
+  other-Android menu hint; hidden when installed/standalone or for 14 days after "Not now".
+  *Done when:* `tests/e2e/08-install-prompt.spec.ts` green and the full suite still passes.
+
 - [x] **D03 Create the first real admin** (needs Kartik's admin email)
   Fill `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local`, run `npm run seed`, log in on the Admin tab.
